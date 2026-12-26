@@ -1,0 +1,10 @@
+/* Estilos propios del panel de dueños (se suman a estilos.css). */
+.panel{max-width:720px;margin:auto;padding:28px 16px 80px;display:grid;gap:18px}
+.panel img.logo{height:52px;justify-self:start}
+.panel form,.panel label.campo{display:grid;gap:6px}.panel form{gap:12px}
+.panel input:not([type=checkbox]):not([type=file]),.panel textarea{width:100%;background:#000;color:#fff;border:1px solid #555;padding:11px;font:inherit}
+.panel .btn{cursor:pointer}.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.panel li{grid-template-columns:62px 1fr auto}.panel li img{width:62px;height:80px;object-fit:cover}
+.fotos figure{width:110px;display:grid;gap:4px;font-size:.8rem}.fotos img{width:110px;height:140px;object-fit:cover}.fotos button{text-decoration:underline}
+.paso{border:1px solid #fff;padding:16px;display:grid;gap:10px}
+.error{font-weight:700;color:#ff8a80}

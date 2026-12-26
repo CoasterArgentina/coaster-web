@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coaster</title>
+<meta name="claude:search" content="Tienda online de Coaster, marca de remeras con onda surf. Drop 01 SHAPE con talles S a XL, carrito que envía el pedido por WhatsApp, video de la marca y políticas de envío y devolución.">
+<meta name="description" content="Coaster. Drop 01 SHAPE: remeras con 10% OFF y 5% extra por transferencia. Envío gratis desde 3.">
+<link rel="icon" href="img/ola.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div class="ticker" aria-label="10% OFF en todo, 5% extra con transferencia, envío gratis desde 3 remeras"><div id="tick" aria-hidden="true"></div></div>
+
+<header>
+  <nav aria-label="Principal"><a href="#shape">Shop</a><a href="#nosotros">Nosotros</a><a href="#resenas">Reseñas</a><a href="#info">Envíos</a></nav>
+  <a class="brand" href="#top"><img src="img/logo.png" alt="Coaster"></a>
+  <button class="bag" id="open" type="button">Carrito <b id="count">0</b></button>
+</header>
+
+<main id="top">
+<section id="producto" hidden>
+  <a class="volver" href="#shape">Volver a la tienda</a>
+  <div class="pgrid">
+    <div><img id="zImg" alt=""><div id="zFotos"></div></div>
+    <div class="zinfo">
+      <h2 id="zName"></h2>
+      <p id="zColor"></p>
+      <p class="price" id="zPrice"></p>
+      <p class="transfer" id="zTransfer"></p>
+      <p id="zDesc"></p>
+      <div class="sizes" id="zSizes" role="group" aria-label="Talle"></div>
+      <p id="zMsg" role="alert"></p>
+      <button type="button" class="btn solid" id="zBuy">Comprar</button>
+      <button type="button" class="btn" id="zAdd">Agregar al carrito</button>
+      <h3>Guía de talles</h3>
+      <table class="talles"><caption>Medidas en cm</caption><tr><th>Talle</th><th>Largo</th><th>Ancho</th><th>Manga</th></tr><tr><th>S</th><td>73</td><td>55</td><td>23</td></tr><tr><th>M</th><td>76</td><td>57</td><td>25</td></tr><tr><th>L</th><td>77</td><td>58</td><td>26</td></tr><tr><th>XL</th><td>79</td><td>60</td><td>27</td></tr></table>
+      <p>Envío gratis llevando 3 o más. Todo tiene 10% OFF y 5% extra por transferencia.</p>
+      <a class="btn" id="zShare" target="_blank" rel="noopener">Mandásela a un amigo</a>
+    </div>
+  </div>
+</section>
+<section class="hero">
+  <video id="portada" muted loop autoplay playsinline aria-label="Surfista agarrando una ola"></video>
+  <div>
+    <h1>SHAPE</h1>
+    <p>Drop 01 ya disponible</p>
+    <a class="btn" href="#shape">Ver drop</a>
+  </div>
+</section>
+
+<section id="shape" class="drop">
+  <div class="head"><h2>Drop 01: SHAPE</h2><p>10% OFF en todas. Pagando por transferencia, 5% más.</p></div>
+  <div class="grid" id="grid"></div>
+  <div class="pack">
+    <div><h3>Llevate el drop completo</h3><p><span id="packText"></span><span id="packPrice"></span></p></div>
+    <div class="packform">
+      <div class="sizes" id="packSizes" role="group" aria-label="Talle del pack"></div>
+      <button class="btn solid" type="button" id="packAdd">Agregar las 3</button>
+    </div>
+  </div>
+</section>
+
+<section class="steps">
+  <h2>Comprar es así de fácil</h2>
+  <ol>
+    <li><b>Elegí remera y talle</b><span>Sumala al carrito.</span></li>
+    <li><b>Mandá el pedido</b><span>Sale armado por WhatsApp.</span></li>
+    <li><b>Coordinamos y listo</b><span>Confirmamos pago y envío con vos.</span></li>
+  </ol>
+</section>
+
+<section id="nosotros" class="about">
+  <video controls playsinline preload="metadata" poster="img/poster.jpg" src="video.mp4"></video>
+  <div>
+    <h2>Somos Juanse y Lolo</h2>
+    <p class="lead">No encontrábamos la ropa que queríamos usar. Así que la hicimos.</p>
+    <p>Somos muy amigos y los dueños de Coaster. La marca tiene onda surf, pero no hace falta vivir al lado del mar: es para el que se mueve con los suyos, sale sin mucho plan y quiere una remera que diga algo.</p>
+    <p>El nombre nos costó un montón, pero creemos que le pegamos.</p>
+    <p>En el surf, <em>shapear</em> es darle forma a una tabla. Con SHAPE, nuestro primer drop, le damos forma a la marca. Son remeras que nos pondríamos nosotros.</p>
+  </div>
+</section>
+
+<section id="resenas" class="reviews">
+  <h2>Reseñas</h2>
+  <div id="listaResenas"></div>
+  <form id="formResena">
+    <h3>Contanos cómo te quedó</h3>
+    <fieldset class="stars"><legend>Puntaje</legend></fieldset>
+    <input id="rName" placeholder="Tu nombre" aria-label="Tu nombre" required>
+    <textarea id="rText" placeholder="Tu reseña" aria-label="Tu reseña" rows="4" required></textarea>
+    <p class="aviso">Si la publicamos, va con tu nombre. Ver <a href="#privacidad">política de privacidad</a>.</p>
+    <button class="btn solid" type="submit">Enviar por WhatsApp</button>
+  </form>
+</section>
+
+<section id="info" class="info">
+  <div>
+    <h2>Antes de comprar</h2>
+    <details open><summary>Envíos</summary><p>Llevando 3 remeras o más, el envío lo pagamos nosotros. Con menos de 3, el costo lo coordinamos por WhatsApp según dónde estés.</p></details>
+    <details><summary>Cómo se compra</summary><p>Elegís talle, sumás al carrito y tocás “Enviar pedido por WhatsApp”. Ahí confirmamos stock, envío y pago.</p></details>
+    <details><summary>Formas de pago</summary><p>Todo tiene 10% OFF. Con transferencia se descuenta un 5% más sobre ese precio. Otros medios se coordinan por WhatsApp.</p></details>
+    <details><summary>Guía de talles</summary><table class="talles"><caption>Medidas en cm</caption><tr><th>Talle</th><th>Largo</th><th>Ancho</th><th>Manga</th></tr><tr><th>S</th><td>73</td><td>55</td><td>23</td></tr><tr><th>M</th><td>76</td><td>57</td><td>25</td></tr><tr><th>L</th><td>77</td><td>58</td><td>26</td></tr><tr><th>XL</th><td>79</td><td>60</td><td>27</td></tr></table><p>Tip: medí una remera que te quede bien, apoyada en la mesa, y compará.</p></details>
+    <details id="devoluciones"><summary>Devoluciones</summary><p>Aceptamos devoluciones. El costo del envío de vuelta corre por tu cuenta.</p><p>Excepción: si comprás online y te arrepentís dentro de los 10 días corridos de recibir el pedido, podés cancelar la compra sin costo, como marca la Ley de Defensa del Consumidor.</p></details>
+    <p class="mail">¿Preguntas? Escribinos a <a href="mailto:coaster.surf@gmail.com">coaster.surf@gmail.com</a></p>
+  </div>
+</section>
+<section class="next">
+  <h2>Lo que viene</h2>
+  <p>SHAPE es el primer drop. Pedinos que te avisemos antes del próximo.</p>
+  <a class="btn" id="avisame" target="_blank" rel="noopener">Avisame por WhatsApp</a>
+</section>
+<section id="legales" class="legal">
+  <h2>Marco legal</h2>
+  <details id="arrepentimiento"><summary>Botón de arrepentimiento</summary>
+    <p>Tenés 10 días corridos desde que recibís tu pedido para arrepentirte, sin dar explicaciones y sin costo. El producto tiene que estar sin usar. No te pedimos registro ni ningún otro trámite.</p>
+    <p>Dentro de las 24 horas te mandamos, por el mismo medio, un código de identificación de tu solicitud.</p>
+    <p class="botones"><a class="btn solid" data-arr="mail">Pedirlo por mail</a> <a class="btn" data-arr="wa" target="_blank" rel="noopener">Pedirlo por WhatsApp</a></p>
+  </details>
+  <details id="terminos"><summary>Términos y condiciones</summary>
+    <h3>Quiénes somos</h3><p>Coaster es una marca de remeras de Juanse y Lolo. Al hacer un pedido en este sitio aceptás estas condiciones.</p>
+    <h3>Precios</h3><p>Los precios están en pesos argentinos. Todas las remeras tienen 10% de descuento sobre el precio de lista y, pagando por transferencia, un 5% adicional sobre el precio ya rebajado.</p>
+    <h3>Pedidos</h3><p>El carrito arma un mensaje de WhatsApp. La compra queda confirmada cuando te respondemos con la disponibilidad, el envío y la forma de pago.</p>
+    <h3>Envíos</h3><p>Llevando 3 remeras o más, el envío lo pagamos nosotros. Con menos de 3, te informamos el costo antes de que pagues.</p>
+    <h3>Devoluciones</h3><p>Si ejercés el derecho de arrepentimiento, los gastos de devolución son nuestros. En otras devoluciones, el envío corre por tu cuenta, salvo que sea por una falla del producto.</p>
+    <h3>Garantía legal</h3><p>Los productos con defectos o fallas tienen la garantía legal de la Ley 24.240 de Defensa del Consumidor (6 meses desde la entrega para productos nuevos).</p>
+    <h3>Consultas y reclamos</h3><p>Atención al cliente de Coaster: coaster.surf@gmail.com, o por WhatsApp al 351 771-4497 y 351 258-2571. También podés reclamar ante Defensa del Consumidor de tu jurisdicción.</p>
+  </details>
+  <details id="privacidad"><summary>Política de privacidad</summary>
+    <h3>Responsable</h3><p>Coaster (Juanse y Lolo). Contacto: coaster.surf@gmail.com.</p>
+    <h3>Qué datos pedimos</h3><p>Los que vos escribís: nombre, ciudad y código postal en el pedido, y nombre y opinión en una reseña. Al escribirnos también recibimos tu número de WhatsApp o tu mail.</p>
+    <h3>Para qué los usamos</h3><p>Para preparar y enviar tu pedido, responder consultas, avisarte de un próximo drop si nos lo pedís y publicar tu reseña con tu nombre. No vendemos tus datos.</p>
+    <h3>Si es obligatorio</h3><p>Es voluntario. Sin los datos necesarios no podemos preparar o enviar el pedido. Si están mal, puede demorarse o no llegar.</p>
+    <h3>Quiénes intervienen</h3><p>Los mensajes viajan por WhatsApp (Meta) o por tu proveedor de mail. El sitio está alojado en Netlify y carga su tipografía desde Google, que pueden recibir datos técnicos como tu dirección IP. Estos servicios pueden procesar datos fuera de Argentina.</p>
+    <h3>En tu dispositivo</h3><p>Tu navegador guarda el carrito para que no se pierda. Podés borrarlo limpiando los datos del sitio.</p>
+    <h3>Tus derechos</h3><p>Podés pedir acceso, corrección o eliminación de tus datos escribiendo a coaster.surf@gmail.com. El acceso es gratuito a intervalos de no menos de seis meses, salvo que acredites un interés legítimo (art. 14, inc. 3, Ley 25.326).</p>
+    <p>LA AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
+  </details>
+</section>
+</main>
+
+<footer>
+  <img src="img/logo.png" alt="Coaster">
+  <p><a href="mailto:coaster.surf@gmail.com">coaster.surf@gmail.com</a></p>
+  <p><a data-wa="0" target="_blank" rel="noopener">WhatsApp 351 771-4497</a><br><a data-wa="1" target="_blank" rel="noopener">WhatsApp 351 258-2571</a></p>
+  <a class="btn" href="admin.html">Acceso de administradores</a>
+</footer>
+
+<div class="buybar" id="buybar" hidden><span><b id="desde"></b> por transferencia</span><a class="btn solid" href="#shape">Elegir remera</a></div>
+<a class="float" id="float" target="_blank" rel="noopener">WhatsApp</a>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="cart" aria-label="Carrito">
+  <div class="top"><h2>Tu carrito</h2><button type="button" id="close">Cerrar</button></div>
+  <div class="ship"><p id="shipText"></p><div class="bar"><i id="shipBar"></i></div></div>
+  <ul id="items"></ul>
+  <div id="checkout">
+    <fieldset><legend>Cómo vas a pagar</legend>
+      <label><input type="radio" name="pay" value="t" checked> Transferencia (5% extra)</label>
+      <label><input type="radio" name="pay" value="o"> Otro medio</label>
+    </fieldset>
+    <input id="name" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="name">
+    <input id="city" placeholder="Ciudad y código postal" aria-label="Ciudad y código postal">
+    <dl id="totals"></dl>
+    <a class="btn solid wide" id="send" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
+    <p class="aviso">Al enviar, tus datos se usan según la <a href="#privacidad">política de privacidad</a>.</p>
+  </div>
+</dialog>
+
+<script src="productos.js"></script>
+<script src="tienda.js"></script>
+</body>
+</html>

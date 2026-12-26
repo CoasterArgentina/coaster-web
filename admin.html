@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel Coaster</title>
+<link rel="icon" href="img/ola.jpg">
+<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<main class="panel">
+  <img class="logo" src="img/logo.png" alt="Coaster">
+
+  <form id="login">
+    <h2>Panel de dueños</h2>
+    <label class="campo">Usuario<input id="usuario" autocomplete="username" autocapitalize="none" required></label>
+    <label class="campo">Contraseña<input id="clave" type="password" autocomplete="current-password" required></label>
+    <p class="error" id="mal" role="alert"></p>
+    <button class="btn solid">Entrar</button>
+  </form>
+
+  <section id="lista" hidden>
+    <div class="fila"><h2>Productos</h2><button class="btn solid" id="nuevo" type="button">Agregar producto</button><button class="btn" id="salir" type="button">Salir</button></div>
+    <ul id="productos"></ul>
+    <div class="paso">
+      <h3>Publicar los cambios</h3>
+      <p id="estado"></p>
+      <p>1. Tocá el botón y guardá el archivo.<br>2. Entrá a Netlify y arrastrá ese archivo a “Drop files to deploy”.</p>
+      <div class="fila">
+        <button class="btn solid" id="bajar" type="button">Descargar web actualizada</button>
+        <a class="btn" href="https://app.netlify.com/projects/coastersurf/overview" target="_blank" rel="noopener">Abrir Netlify</a>
+        <button class="btn" id="descartar" type="button">Descartar cambios</button>
+      </div>
+    </div>
+  </section>
+
+  <form id="editor" hidden>
+    <h2 id="titulo"></h2>
+    <label class="campo">Nombre<input id="eNombre" required maxlength="60"></label>
+    <label class="campo">Color<input id="eColor" maxlength="30"></label>
+    <label class="campo">Precio de lista en pesos (la tienda le aplica los descuentos)<input id="ePrecio" type="number" min="1" step="1" required></label>
+    <label class="campo">Descripción<textarea id="eDesc" rows="5" required></textarea></label>
+    <div class="fila" id="eTalles">Talles disponibles:</div>
+    <label class="campo">Agregar fotos (la primera es la principal)<input id="eFotos" type="file" accept="image/*" multiple></label>
+    <div class="fila fotos" id="vistaFotos"></div>
+    <p class="error" id="eMal" role="alert"></p>
+    <div class="fila"><button class="btn solid">Guardar</button><button class="btn" type="button" id="cancelar">Cancelar</button></div>
+  </form>
+</main>
+<script src="productos.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>
