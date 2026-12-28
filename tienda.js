@@ -80,7 +80,7 @@ function moverCaja(caja, dir) {
 }
 
 function fotosHTML(p, color, fotos) {
-  return fotos.map((f, i) => `<img src="${esc(f)}" alt="${esc(p.nombre)} · Color ${esc(color)} · Foto ${i + 1}" draggable="false">`).join('');
+  return fotos.map((f, i) => `<img src="${esc(f)}" alt="${esc(p.nombre)} · Color ${esc(color)} · Foto ${i + 1}" width="786" height="1028" draggable="false">`).join('');
 }
 
 function pintarCard(card) {
@@ -186,7 +186,7 @@ let enDetalle = null, colorDetalle = '';
 function pintarDetalleFotos() {
   if (!enDetalle) return;
   const fotos = fotosDe(enDetalle, colorDetalle), caja = $('#zFotos');
-  caja.innerHTML = fotos.map((f, i) => `<img src="${esc(f)}" alt="${esc(enDetalle.nombre)} · Color ${esc(colorDetalle)} · Foto ${i + 1}" draggable="false">`).join('');
+  caja.innerHTML = fotos.map((f, i) => `<img src="${esc(f)}" alt="${esc(enDetalle.nombre)} · Color ${esc(colorDetalle)} · Foto ${i + 1}" width="786" height="1028" draggable="false">`).join('');
   caja.scrollLeft = 0;
   $('#zIndice').hidden = fotos.length < 2;
   $('#zIndice').textContent = `1/${fotos.length}`;
@@ -210,24 +210,52 @@ function pintarDetalleColor() {
   pintarDetalleFotos();
   actualizarShare();
 }
+
+// Scroll sin animación (ignora html{scroll-behavior:smooth}), para que entrar al producto caiga siempre arriba de todo.
+function irA(top) {
+  const root = document.documentElement, prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  window.scrollTo(0, top);
+  root.scrollTop = top;
+  document.body.scrollTop = top;
+  root.style.scrollBehavior = prev;
+}
+let posLista = null, vinoDeHome = false, scrollManual = false;
+try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+addEventListener('wheel', () => { scrollManual = true; }, { passive: true });
+addEventListener('touchstart', () => { scrollManual = true; }, { passive: true });
+
 function ruta() {
-  const id = location.hash.startsWith('#producto/') && decodeURIComponent(location.hash.slice(10));
-  const p = id && buscar(id);
+  const id = location.hash.startsWith('#producto/') ? decodeURIComponent(location.hash.slice(10)) : '';
+  const p = id ? buscar(id) : null;
   const estaba = document.body.classList.contains('viendo');
   document.body.classList.toggle('viendo', !!p);
   $('#producto').hidden = !p;
   document.title = p ? `${p.nombre} · Preventa | Coaster` : 'Coaster · Preventa Drop 01 SHAPE';
   if (!p) {
     enDetalle = null;
-    // Al volver desde un producto, ir a la sección pedida (antes estaba oculta).
-    if (estaba && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    if (estaba) {
+      vinoDeHome = false;
+      const h = location.hash;
+      if (h === '' || h === '#shape' || h === '#top') {
+        const destino = posLista !== null ? posLista : Math.max(0, ($('#shape')?.offsetTop || 0) - 80);
+        irA(destino);
+        requestAnimationFrame(() => { if (!document.body.classList.contains('viendo')) irA(destino); });
+      } else if (h) {
+        const dest = document.getElementById(decodeURIComponent(h.slice(1)));
+        if (dest) {
+          if (dest.tagName === 'DETAILS') dest.open = true;
+          dest.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
+      }
+    }
+    if (typeof actualizarBarra === 'function') actualizarBarra();
     return;
   }
-  const cambio = !enDetalle || enDetalle.id !== p.id;
+  const cambio = !estaba || !enDetalle || enDetalle.id !== p.id;
   enDetalle = p;
-  if (cambio || !coloresDe(p).some(c => c.nombre === colorDetalle)) {
-    colorDetalle = coloresDe(p)[0].nombre;
-  }
+  if (!cambio && typeof actualizarBarra === 'function') { actualizarBarra(); return; }
+  colorDetalle = coloresDe(p)[0].nombre;
   $('#zName').textContent = p.nombre;
   $('#zColores').innerHTML = botonesColorHTML(p, colorDetalle);
   $('#zPrice').innerHTML = precios(p);
@@ -237,13 +265,45 @@ function ruta() {
   $('#zSizes').innerHTML = botonesTalle(p.talles);
   $('#zMsg').textContent = p.talles.length ? '' : 'Sin stock por ahora.';
   $('#zAdd').disabled = $('#zBuy').disabled = !p.talles.length;
+  $('#zGuiaBox').open = false;
+  $('#zGuiaBtn').setAttribute('aria-expanded', 'false');
   pintarDetalleColor();
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (typeof actualizarBarra === 'function') actualizarBarra();
+  // Algunos navegadores hacen scroll al hash después del evento hashchange: aseguramos quedar arriba de la foto.
+  scrollManual = false;
+  irA(0);
+  requestAnimationFrame(() => { if (!scrollManual && document.body.classList.contains('viendo')) irA(0); });
+  setTimeout(() => { if (!scrollManual && document.body.classList.contains('viendo')) irA(0); }, 120);
 }
 $('#zColores').addEventListener('click', e => {
   const b = e.target.closest('[data-color]'); if (!b || !enDetalle) return;
   colorDetalle = b.dataset.color;
   pintarDetalleColor();
+});
+// Guía de talles dentro del propio producto (sin salir a la página principal).
+$('#zGuiaBtn').onclick = () => {
+  const box = $('#zGuiaBox');
+  box.open = !box.open;
+  $('#zGuiaBtn').setAttribute('aria-expanded', String(box.open));
+  if (box.open) setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 30);
+};
+// Navegación propia para que entrar a un producto no dependa del scroll nativo al hash.
+document.addEventListener('click', e => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest('a[href^="#producto/"], #zVolver');
+  if (!a) return;
+  e.preventDefault();
+  if (a.id === 'zVolver') {
+    if (vinoDeHome) { history.back(); return; }
+    history.replaceState(null, '', '#shape');
+    ruta();
+    return;
+  }
+  const id = decodeURIComponent(a.getAttribute('href').slice('#producto/'.length));
+  if (!buscar(id)) return;
+  if (!document.body.classList.contains('viendo')) { posLista = window.scrollY; vinoDeHome = true; }
+  history.pushState({ producto: id }, '', '#producto/' + encodeURIComponent(id));
+  ruta();
 });
 function comprar() {
   const t = elegido($('#zSizes'));
@@ -252,8 +312,9 @@ function comprar() {
   sumar(enDetalle.id, t, colorDetalle); $('#cart').showModal();
 }
 $('#zAdd').onclick = comprar;
-$('#zBuy').onclick = () => { comprar(); if ($('#cart').open) $('#name').focus(); };
+$('#zBuy').onclick = () => { comprar(); if ($('#cart').open) { $('#cart').scrollTop = 0; $('#name').focus({ preventScroll: true }); } };
 addEventListener('hashchange', ruta);
+addEventListener('popstate', ruta);
 $('#open').onclick = () => $('#cart').showModal();
 $('#close').onclick = () => $('#cart').close();
 $('#cart').addEventListener('click', e => {
@@ -370,13 +431,19 @@ $('#formResena').addEventListener('submit', e => {
 // Barra de compra: aparece en el celular cuando se pasa la portada.
 if (PRODUCTOS.length) $('#desde').textContent = plata(conTransfer(Math.min(...PRODUCTOS.map(p => p.precio))));
 const visibles = new Set();
+const mqMobile = matchMedia('(max-width: 760px)');
+function actualizarBarra() {
+  const viendo = document.body.classList.contains('viendo');
+  const ocultar = viendo || !mqMobile.matches || visibles.size > 0;
+  $('#buybar').hidden = ocultar;
+  document.body.classList.toggle('conbarra', !ocultar && !viendo);
+}
 const mirar = new IntersectionObserver(es => {
   es.forEach(e => e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target));
-  const ocultar = visibles.size > 0;
-  $('#buybar').hidden = ocultar;
-  document.body.classList.toggle('conbarra', !ocultar);
-}, { rootMargin: '-110px 0px 0px 0px' });
-document.querySelectorAll('.hero, #grid, .pack, #resenas, footer').forEach(el => mirar.observe(el));
+  actualizarBarra();
+}, { rootMargin: '-80px 0px 0px 0px' });
+document.querySelectorAll('.hero, #preventa, #grid, .pack, #resenas, footer').forEach(el => mirar.observe(el));
+mqMobile.addEventListener('change', actualizarBarra);
 $('#avisame').href = `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponent('¡Hola Coaster! Quiero enterarme antes de la próxima preventa de Coaster.')}`;
 
 // Recomendador orientativo de talle.
@@ -424,5 +491,9 @@ $('[data-arr=wa]').href = `https://wa.me/${TELEFONOS[turno]}?text=${encodeURICom
 
 // En celular, el botón de WhatsApp no tapa el texto de la portada.
 new IntersectionObserver(([e]) => $('.float').classList.toggle('oculto', e.intersectionRatio > .5), { threshold: [0, .5, 1] }).observe($('.hero'));
+
+addEventListener('load', () => {
+  if (document.body.classList.contains('viendo') && !scrollManual) irA(0);
+}, { once: true });
 
 ruta();

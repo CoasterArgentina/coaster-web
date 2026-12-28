@@ -8,7 +8,7 @@
 <meta name="description" content="Coaster · Preventa del Drop 01 SHAPE: remeras con onda surf en versión Negra y Blanca, 10% OFF y 5% extra por transferencia. Reservá por WhatsApp.">
 <link rel="icon" href="img/ola.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="estilos.css?v=20261228">
 </head>
 <body>
 <div class="ticker" aria-label="Preventa Drop 01 abierta, 10% OFF y 5% extra con transferencia, envío gratis desde 3 remeras"><div id="tick" aria-hidden="true"></div></div>
@@ -21,34 +21,43 @@
 
 <main id="top">
 <section id="producto" hidden>
-  <a class="volver" href="#shape">← Volver a la preventa</a>
+  <a class="volver" href="#shape" id="zVolver">← Volver a la preventa</a>
   <div class="pgrid">
-    <div>
+    <div class="zmediacol">
       <div class="zmedia"><div class="ztrack" id="zFotos" tabindex="0" role="group" aria-label="Fotos del producto: deslizá o usá las flechas para ver más"></div><span class="off">Preventa · 10% OFF</span><span class="zind" id="zIndice" aria-hidden="true">1/2</span></div>
     </div>
     <div class="zinfo">
-      <p class="kicker">Preventa · Drop 01 SHAPE</p>
-      <h2 id="zName"></h2>
+      <div class="zhead">
+        <p class="kicker">Preventa · Drop 01 SHAPE</p>
+        <h2 id="zName"></h2>
+      </div>
+      <div class="zprecios">
+        <p class="price" id="zPrice"></p>
+        <p class="transfer" id="zTransfer"></p>
+        <p class="save" id="zSave"></p>
+      </div>
       <div class="zcolores">
         <p id="zColor"></p>
         <div class="colores" id="zColores" role="group" aria-label="Elegir color"></div>
       </div>
-      <p class="price" id="zPrice"></p>
-      <p class="transfer" id="zTransfer"></p>
-      <p class="save" id="zSave"></p>
       <p id="zDesc"></p>
-      <div>
-        <p class="talle-lbl">Elegí tu talle <a href="#guia-talles">¿Cuál me queda bien?</a></p>
+      <div class="ztalles-sel">
+        <p class="talle-lbl">Elegí tu talle <button type="button" class="guia-btn" id="zGuiaBtn" aria-expanded="false" aria-controls="zGuiaBox">¿Cuál me queda bien?</button></p>
         <div class="sizes" id="zSizes" role="group" aria-label="Talle"></div>
       </div>
-      <p id="zMsg" role="alert"></p>
-      <button type="button" class="btn solid" id="zBuy">Reservar ahora</button>
-      <button type="button" class="btn" id="zAdd">Agregar al carrito</button>
-      <p class="pre-nota">Estás reservando en preventa. Te confirmamos por WhatsApp el pago y la fecha estimada de entrega antes de que pagues.</p>
-      <h3>Guía de talles</h3>
-      <table class="talles"><caption>Medidas en cm</caption><tr><th>Talle</th><th>Largo</th><th>Ancho</th><th>Manga</th></tr><tr><th>S</th><td>73</td><td>55</td><td>23</td></tr><tr><th>M</th><td>76</td><td>57</td><td>25</td></tr><tr><th>L</th><td>77</td><td>58</td><td>26</td></tr><tr><th>XL</th><td>79</td><td>60</td><td>27</td></tr></table>
-      <p>Envío gratis llevando 3 o más. 10% OFF en preventa y 5% extra por transferencia.</p>
-      <a class="btn" id="zShare" target="_blank" rel="noopener">Mandásela a un amigo</a>
+      <div class="zacciones">
+        <p id="zMsg" role="alert"></p>
+        <button type="button" class="btn solid" id="zBuy">Reservar ahora</button>
+        <button type="button" class="btn" id="zAdd">Agregar al carrito</button>
+        <p class="pre-nota">Estás reservando en preventa. Te confirmamos por WhatsApp el pago y la fecha estimada de entrega antes de que pagues.</p>
+      </div>
+      <details class="ztalles-box" id="zGuiaBox">
+        <summary>Guía de talles (medidas en cm)</summary>
+        <table class="talles"><thead><tr><th>Talle</th><th>Largo</th><th>Ancho</th><th>Manga</th></tr></thead><tbody><tr><th>S</th><td>73</td><td>55</td><td>23</td></tr><tr><th>M</th><td>76</td><td>57</td><td>25</td></tr><tr><th>L</th><td>77</td><td>58</td><td>26</td></tr><tr><th>XL</th><td>79</td><td>60</td><td>27</td></tr></tbody></table>
+        <p class="ztip">Tip: medí una remera tuya que te quede bien, apoyada en la mesa, y compará el ancho (de sisa a sisa) y el largo con la tabla.</p>
+      </details>
+      <p class="zenvio">Envío gratis llevando 3 o más. 10% OFF en preventa y 5% extra por transferencia.</p>
+      <a class="btn zshare" id="zShare" target="_blank" rel="noopener">Mandásela a un amigo</a>
     </div>
   </div>
 </section>
@@ -135,7 +144,7 @@
     <p class="kicker">Preguntas frecuentes</p>
     <h2>Antes de comprar</h2>
     <details open><summary>¿Cómo funciona la preventa?</summary><p>Al hacer un pedido durante la preventa reservás tu remera dentro de la primera producción del Drop 01. No hay pago automático en la web: tu carrito nos manda el detalle por WhatsApp y ahí confirmamos juntos el plazo estimado de entrega y la forma de pago antes de que abones.</p><p>Una vez que cierra la preventa pasamos a producción y te vamos avisando por WhatsApp el avance hasta que tu pedido sale hacia tu ciudad. El derecho de arrepentimiento de 10 días corridos desde que recibís tu compra aplica igual.</p></details>
-    <details><summary>¿De qué colores viene? ¿Y la espalda?</summary><p>Cada modelo viene en dos versiones del mismo diseño: Negra y Blanca. Podés elegir el color y deslizar las fotos de lado tanto en la tarjeta como dentro del producto.</p></details>
+    <details><summary>¿De qué colores viene?</summary><p>Cada modelo viene en dos versiones del mismo diseño: Negra y Blanca. Podés elegir el color y deslizar las fotos de lado tanto en la tarjeta como dentro del producto.</p></details>
     <details><summary>Envíos y entregas</summary><p>Llevando 3 remeras o más, el envío lo pagamos nosotros. Con menos de 3, el costo lo coordinamos por WhatsApp según dónde estés. Los envíos se hacen cuando termina la producción de la preventa: te confirmamos la fecha estimada antes de pagar y te avisamos con el seguimiento cuando despachamos.</p></details>
     <details><summary>Cómo reservar</summary><p>Elegís modelo, color y talle, sumás al carrito y tocás “Reservar preventa por WhatsApp”. Se abre WhatsApp con el mensaje ya armado; solo tenés que enviarlo. La reserva queda confirmada cuando te respondemos con el plazo de entrega y coordinamos el pago.</p></details>
     <details><summary>Formas de pago</summary><p>En preventa todo tiene 10% OFF. Con transferencia se descuenta un 5% más sobre ese precio. Otros medios se coordinan por WhatsApp.</p></details>
@@ -198,7 +207,7 @@
   <p class="admin-link"><a href="admin.html">Acceso de administradores</a></p>
 </footer>
 
-<div class="buybar" id="buybar" hidden><span><b id="desde"></b> por transferencia</span><a class="btn solid" href="#shape">Reservar preventa</a></div>
+<div class="buybar" id="buybar" hidden><span><b id="desde"></b><small>por transferencia</small></span><a class="btn solid" href="#shape">Ver modelos</a></div>
 <a class="float" id="float" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">WhatsApp</a>
 <div class="toast" id="toast" role="status"></div>
 
@@ -221,6 +230,6 @@
 </dialog>
 
 <script src="productos.js"></script>
-<script src="tienda.js"></script>
+<script src="tienda.js?v=20261228"></script>
 </body>
 </html>
