@@ -183,6 +183,11 @@ $('#packAdd').onclick = () => {
 // Página de cada producto: index.html#producto/id
 // Las fotos se ven deslizando de lado (touch o arrastrando con el mouse), sin botones de frente/espalda.
 let enDetalle = null, colorDetalle = '';
+function actualizarFlechasZ(i, total) {
+  const soloUna = total < 2;
+  $('#zPrev').hidden = soloUna || i <= 0;
+  $('#zNext').hidden = soloUna || i >= total - 1;
+}
 function pintarDetalleFotos() {
   if (!enDetalle) return;
   const fotos = fotosDe(enDetalle, colorDetalle), caja = $('#zFotos');
@@ -190,10 +195,20 @@ function pintarDetalleFotos() {
   caja.scrollLeft = 0;
   $('#zIndice').hidden = fotos.length < 2;
   $('#zIndice').textContent = `1/${fotos.length}`;
+  actualizarFlechasZ(0, fotos.length);
 }
-hacerDeslizable($('#zFotos'), (i, total) => { $('#zIndice').textContent = `${i + 1}/${total}`; });
+hacerDeslizable($('#zFotos'), (i, total) => { $('#zIndice').textContent = `${i + 1}/${total}`; actualizarFlechasZ(i, total); });
+$('#zPrev').addEventListener('click', () => moverCaja($('#zFotos'), -1));
+$('#zNext').addEventListener('click', () => moverCaja($('#zFotos'), 1));
 $('#zFotos').addEventListener('keydown', e => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  moverCaja($('#zFotos'), e.key === 'ArrowRight' ? 1 : -1);
+});
+addEventListener('keydown', e => {
+  if (!document.body.classList.contains('viendo') || $('#cart').open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  if (e.target instanceof Element && e.target.closest('#zFotos,input,textarea,select')) return;
   e.preventDefault();
   moverCaja($('#zFotos'), e.key === 'ArrowRight' ? 1 : -1);
 });

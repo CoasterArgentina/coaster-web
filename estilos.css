@@ -158,6 +158,11 @@ body.viendo main>section:not(#producto),body.viendo .buybar{display:none}
 .ctrack.arrastrando,#zFotos.ztrack.arrastrando{scroll-snap-type:none;cursor:grabbing}
 .ctrack img,#zFotos.ztrack img{flex:0 0 100%;width:100%;height:auto;object-fit:cover;display:block;scroll-snap-align:start;scroll-snap-stop:always;user-select:none;-webkit-user-select:none;pointer-events:none}
 .cind{top:auto;bottom:10px;right:10px;width:34px;height:34px;font-size:.7rem}
+.znav{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:46px;height:46px;border-radius:50%;background:#ffffffeb;color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid #0002;box-shadow:0 2px 12px #00000038;padding:0;transition:background .15s,transform .15s;-webkit-tap-highlight-color:transparent}
+.znav:hover{background:#fff;transform:translateY(-50%) scale(1.08)}
+.znav:active{transform:translateY(-50%) scale(.96)}
+.znav:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 5px #0009}
+.zprev{left:16px}.znext{right:16px}
 .zinfo{display:grid;gap:14px;align-content:start}.zinfo .btn{cursor:pointer}
 .zhead{display:grid;gap:6px}.zhead h2{font-size:clamp(1.6rem,2.8vw,2.3rem);line-height:1.08}
 .zprecios{display:grid;gap:3px;padding:12px 0;border-top:1px solid var(--l);border-bottom:1px solid var(--l)}
@@ -253,6 +258,8 @@ details.ztalles-box .ztip{font-size:.82rem;color:var(--g);padding-bottom:12px;ma
   .pgrid{grid-template-columns:minmax(0,1fr);gap:14px}
   .zmedia{width:100%;aspect-ratio:786/1028;max-height:60vh;max-height:60svh;min-height:260px;margin:0;background:#d2d2ce}
   .zmedia img{object-position:50% 40%}
+  .znav{width:34px;height:34px;background:#ffffffd9}
+  .zprev{left:8px}.znext{right:8px}
   .zinfo{padding:0 16px;gap:13px}
   .zhead{gap:4px}.zhead h2{font-size:1.45rem;line-height:1.12}
   .zprecios{padding:8px 0;gap:2px}
