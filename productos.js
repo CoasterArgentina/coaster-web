@@ -1,12 +1,56 @@
 // Catálogo de la tienda. Se genera desde el panel (admin.html).
-const CATALOGO_VERSION = 1798042720436;
+const CATALOGO_VERSION = 1798481200000;
 const PRODUCTOS = [
-  { id: 'dalmata', nombre: 'Remera Dálmata', color: 'Negra', precio: 35000, talles: ['S', 'M', 'L', 'XL'], fotos: ['img/dalmata.jpg'],
-    descripcion: 'Remera negra con estampa grande en blanco y negro al frente: un abrazo con un dálmata, de esos momentos que no se posan. Es un diseño único de Coaster, parte del drop SHAPE, pensado para usar todos los días. Disponible de S a XL: mirá la guía de talles antes de elegir.' },
-  { id: 'actitud', nombre: 'Remera Actitud', color: 'Blanca', precio: 35000, talles: ['S', 'M', 'L', 'XL'], fotos: ['img/actitud.jpg'],
-    descripcion: 'Remera blanca con estampa en blanco y negro al frente. Torso al aire, mirada fija y cero ganas de caer bien. Es un diseño único de Coaster, parte del drop SHAPE, pensado para usar todos los días. Disponible de S a XL: mirá la guía de talles antes de elegir.' },
-  { id: 'guitarra', nombre: 'Remera Guitarra', color: 'Negra', precio: 35000, talles: ['S', 'M', 'L', 'XL'], fotos: ['img/guitarra.jpg'],
-    descripcion: 'Remera negra con estampa en blanco y negro al frente: un músico, su guitarra y una onda relajada que se nota de lejos. Es un diseño único de Coaster, parte del drop SHAPE, pensado para usar todos los días. Disponible de S a XL: mirá la guía de talles antes de elegir.' },
-  { id: 'tutto-passa', nombre: 'Remera Tutto Passa', color: 'Negra', precio: 35000, talles: ['S', 'M', 'L', 'XL'], fotos: ['img/tutto-passa.jpg'],
-    descripcion: 'Remera negra con estampa en blanco y negro al frente: lentes, gorro y el tatuaje “Tutto passa” (todo pasa) en el pecho. Una para tomarse las cosas con calma. Es un diseño único de Coaster, parte del drop SHAPE, pensado para usar todos los días. Disponible de S a XL: mirá la guía de talles antes de elegir.' },
+  {
+    id: 'bob-marley',
+    nombre: 'Remera Bob Marley',
+    precio: 35000,
+    talles: ['S', 'M', 'L', 'XL'],
+    color: 'Negra',
+    fotos: ['img/bob_marley_negra.jpg', 'img/remeranegra_atras.jpeg'],
+    colores: [
+      { nombre: 'Negra', fotos: ['img/bob_marley_negra.jpg', 'img/remeranegra_atras.jpeg'] },
+      { nombre: 'Blanca', fotos: ['img/bob_marley_blanca.jpeg', 'img/remerablanca_atras.jpeg'] },
+    ],
+    descripcion: 'Homenaje a Bob Marley: banda sonora de tardes eternas, sol y mar. Un diseño con onda reggae y espíritu surf.\nDisponible en versión Negra o Blanca.\nTalles S a XL en preventa del Drop 01 SHAPE. Mirá la guía de talles antes de reservar.',
+  },
+  {
+    id: 'bradley-nowell',
+    nombre: 'Remera Bradley Nowell',
+    precio: 35000,
+    talles: ['S', 'M', 'L', 'XL'],
+    color: 'Negra',
+    fotos: ['img/bradley_nowell_negra.jpg', 'img/remeranegra_atras.jpeg'],
+    colores: [
+      { nombre: 'Negra', fotos: ['img/bradley_nowell_negra.jpg', 'img/remeranegra_atras.jpeg'] },
+      { nombre: 'Blanca', fotos: ['img/bradley_nowell_blanca.jpeg', 'img/remerablanca_atras.jpeg'] },
+    ],
+    descripcion: 'Homenaje a Bradley Nowell, voz de Sublime y símbolo de esa mezcla única de reggae, punk y rock con sal marina.\nDisponible en versión Negra o Blanca.\nTalles S a XL en preventa del Drop 01 SHAPE. Mirá la guía de talles antes de reservar.',
+  },
+  {
+    id: 'kelly-slater',
+    nombre: 'Remera Kelly Slater',
+    precio: 35000,
+    talles: ['S', 'M', 'L', 'XL'],
+    color: 'Negra',
+    fotos: ['img/kelly_slater_negra.jpeg', 'img/remeranegra_atras.jpeg'],
+    colores: [
+      { nombre: 'Negra', fotos: ['img/kelly_slater_negra.jpeg', 'img/remeranegra_atras.jpeg'] },
+      { nombre: 'Blanca', fotos: ['img/kelly_slater_blanca.jpg', 'img/remerablanca_atras.jpeg'] },
+    ],
+    descripcion: 'Homenaje a Kelly Slater, leyenda del surf y sinónimo de buscar la mejor ola una vez más. Diseño exclusivo de Coaster.\nDisponible en versión Negra o Blanca.\nTalles S a XL en preventa del Drop 01 SHAPE. Mirá la guía de talles antes de reservar.',
+  },
+  {
+    id: 'tutto-passa',
+    nombre: 'Remera Tutto Passa',
+    precio: 35000,
+    talles: ['S', 'M', 'L', 'XL'],
+    color: 'Negra',
+    fotos: ['img/tutto-passa-negra.jpg', 'img/remeranegra_atras.jpeg'],
+    colores: [
+      { nombre: 'Negra', fotos: ['img/tutto-passa-negra.jpg', 'img/remeranegra_atras.jpeg'] },
+      { nombre: 'Blanca', fotos: ['img/tutto-passa-blanca.jpeg', 'img/remerablanca_atras.jpeg'] },
+    ],
+    descripcion: 'Tutto Passa: “todo pasa”. Un recordatorio para tomarse la vida con la calma de una ola larga. Diseño de Coaster.\nDisponible en versión Negra o Blanca.\nTalles S a XL en preventa del Drop 01 SHAPE. Mirá la guía de talles antes de reservar.',
+  },
 ];

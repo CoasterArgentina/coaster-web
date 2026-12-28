@@ -1,10 +1,33 @@
 /* Estilos propios del panel de dueños (se suman a estilos.css). */
-.panel{max-width:720px;margin:auto;padding:28px 16px 80px;display:grid;gap:18px}
+.panel{max-width:760px;margin:auto;padding:28px 16px 80px;display:grid;gap:18px}
 .panel img.logo{height:52px;justify-self:start}
-.panel form,.panel label.campo{display:grid;gap:6px}.panel form{gap:12px}
+.panel form,.panel label.campo,.panel div.campo{display:grid;gap:6px}.panel form{gap:14px}
 .panel input:not([type=checkbox]):not([type=file]),.panel textarea{width:100%;background:#000;color:#fff;border:1px solid #555;padding:11px;font:inherit}
 .panel .btn{cursor:pointer}.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.panel li{grid-template-columns:62px 1fr auto}.panel li img{width:62px;height:80px;object-fit:cover}
-.fotos figure{width:110px;display:grid;gap:4px;font-size:.8rem}.fotos img{width:110px;height:140px;object-fit:cover}.fotos button{text-decoration:underline}
-.paso{border:1px solid #fff;padding:16px;display:grid;gap:10px}
+.panel li{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #262626}
+.panel li img{width:62px;height:80px;object-fit:cover}
+.panel li small{display:block;color:#9b9b9b;font-size:.82rem}
+.lbl{font-weight:700}
+.ayuda{font-size:.85rem;color:#c9c9c9}
+.paso{border:1px solid #fff;padding:16px;display:grid;gap:12px}
 .error{font-weight:700;color:#ff8a80}
+#eColores{display:grid;gap:14px}
+.bloque-color{border:1px solid #3a3a3a;background:#0b0b0b;padding:14px;display:grid;gap:10px}
+.cab-color{justify-content:space-between;align-items:flex-end}
+.cab-color .nombre-campo{flex:1;min-width:200px}
+.fotos figure{width:112px;display:grid;gap:4px;font-size:.75rem;justify-items:start}
+.fotos img{width:112px;height:142px;object-fit:cover;background:#e8e8e6;display:block}
+.ftag{font-weight:700;color:#ddd}
+.fbotones{display:flex;gap:6px;flex-wrap:wrap}
+.fbotones button{text-decoration:underline;font-size:.76rem}
+.fbotones button.flecha{text-decoration:none;border:1px solid #555;padding:0 6px}
+.sinfotos{font-size:.82rem;color:#ffcf70}
+.subir input{color:#ddd;font-size:.85rem}
+.talles-ed label{display:inline-flex;align-items:center;gap:4px;font-weight:600}
+.ghbox{border:1px dashed #666;padding:14px;display:grid;gap:10px;background:#080808}
+.pubestado{white-space:pre-line;font-weight:700;color:#7ee2a8}
+.pubestado:empty{display:none}
+.linkbtn{text-decoration:underline;color:#bdbdbd;font-size:.85rem;padding:0;cursor:pointer}
+.linkbtn:hover{color:#fff}
+.paso-alt summary{cursor:pointer;color:#d6d6d6}
+.paso-alt[open] summary{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #333}

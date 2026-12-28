@@ -3,40 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Coaster</title>
-<meta name="claude:search" content="Tienda online de Coaster, marca de remeras con onda surf. Drop 01 SHAPE con talles S a XL, carrito que envía el pedido por WhatsApp, video de la marca y políticas de envío y devolución.">
-<meta name="description" content="Coaster. Drop 01 SHAPE: remeras con 10% OFF y 5% extra por transferencia. Envío gratis desde 3.">
+<title>Coaster · Preventa Drop 01 SHAPE</title>
+<meta name="claude:search" content="Tienda online de Coaster, marca de ropa surfwear. Preventa del Drop 01 SHAPE: cuatro modelos (Bob Marley, Bradley Nowell, Kelly Slater y Tutto Passa), cada uno en versión Negra o Blanca, con foto de frente y espalda, talles S a XL y reserva por WhatsApp.">
+<meta name="description" content="Coaster · Preventa del Drop 01 SHAPE: remeras con onda surf en versión Negra y Blanca, 10% OFF y 5% extra por transferencia. Reservá por WhatsApp.">
 <link rel="icon" href="img/ola.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-<div class="ticker" aria-label="10% OFF en todo, 5% extra con transferencia, envío gratis desde 3 remeras"><div id="tick" aria-hidden="true"></div></div>
+<div class="ticker" aria-label="Preventa Drop 01 abierta, 10% OFF y 5% extra con transferencia, envío gratis desde 3 remeras"><div id="tick" aria-hidden="true"></div></div>
 
 <header>
-  <nav aria-label="Principal"><a href="#shape">Shop</a><a href="#nosotros">Nosotros</a><a href="#resenas">Reseñas</a><a href="#info">Envíos</a></nav>
+  <nav aria-label="Principal"><a href="#shape">Drop 01</a><a href="#preventa">Preventa</a><a href="#nosotros">Nosotros</a><a href="#info">Preguntas</a></nav>
   <a class="brand" href="#top"><img src="img/logo.png" alt="Coaster"></a>
   <button class="bag" id="open" type="button">Carrito <b id="count">0</b></button>
 </header>
 
 <main id="top">
 <section id="producto" hidden>
-  <a class="volver" href="#shape">Volver a la tienda</a>
+  <a class="volver" href="#shape">← Volver a la preventa</a>
   <div class="pgrid">
-    <div><img id="zImg" alt=""><div id="zFotos"></div></div>
+    <div>
+      <div class="zmedia"><div class="ztrack" id="zFotos" tabindex="0" role="group" aria-label="Fotos del producto: deslizá o usá las flechas para ver más"></div><span class="off">Preventa · 10% OFF</span><span class="zind" id="zIndice" aria-hidden="true">1/2</span></div>
+    </div>
     <div class="zinfo">
+      <p class="kicker">Preventa · Drop 01 SHAPE</p>
       <h2 id="zName"></h2>
-      <p id="zColor"></p>
+      <div class="zcolores">
+        <p id="zColor"></p>
+        <div class="colores" id="zColores" role="group" aria-label="Elegir color"></div>
+      </div>
       <p class="price" id="zPrice"></p>
       <p class="transfer" id="zTransfer"></p>
+      <p class="save" id="zSave"></p>
       <p id="zDesc"></p>
-      <div class="sizes" id="zSizes" role="group" aria-label="Talle"></div>
+      <div>
+        <p class="talle-lbl">Elegí tu talle <a href="#guia-talles">¿Cuál me queda bien?</a></p>
+        <div class="sizes" id="zSizes" role="group" aria-label="Talle"></div>
+      </div>
       <p id="zMsg" role="alert"></p>
-      <button type="button" class="btn solid" id="zBuy">Comprar</button>
+      <button type="button" class="btn solid" id="zBuy">Reservar ahora</button>
       <button type="button" class="btn" id="zAdd">Agregar al carrito</button>
+      <p class="pre-nota">Estás reservando en preventa. Te confirmamos por WhatsApp el pago y la fecha estimada de entrega antes de que pagues.</p>
       <h3>Guía de talles</h3>
       <table class="talles"><caption>Medidas en cm</caption><tr><th>Talle</th><th>Largo</th><th>Ancho</th><th>Manga</th></tr><tr><th>S</th><td>73</td><td>55</td><td>23</td></tr><tr><th>M</th><td>76</td><td>57</td><td>25</td></tr><tr><th>L</th><td>77</td><td>58</td><td>26</td></tr><tr><th>XL</th><td>79</td><td>60</td><td>27</td></tr></table>
-      <p>Envío gratis llevando 3 o más. Todo tiene 10% OFF y 5% extra por transferencia.</p>
+      <p>Envío gratis llevando 3 o más. 10% OFF en preventa y 5% extra por transferencia.</p>
       <a class="btn" id="zShare" target="_blank" rel="noopener">Mandásela a un amigo</a>
     </div>
   </div>
@@ -44,30 +55,53 @@
 <section class="hero">
   <video id="portada" muted loop autoplay playsinline aria-label="Surfista agarrando una ola"></video>
   <div>
+    <span class="hero-tag">Preventa abierta</span>
     <h1>SHAPE</h1>
-    <p>Drop 01 ya disponible</p>
-    <a class="btn" href="#shape">Ver drop</a>
+    <p>Drop 01 · La primera ola de Coaster</p>
+    <a class="btn solid" href="#shape">Reservar en preventa</a>
+  </div>
+</section>
+
+<section id="preventa" class="preventa">
+  <div class="prev-head">
+    <p class="kicker">¿Qué es la preventa?</p>
+    <h2>Reservá el Drop 01 antes de la primera producción</h2>
+    <p class="prev-lead">Lanzamos SHAPE en preventa para hacer esta primera tanda junto a la comunidad. En lugar de producir de más y guardar stock, hacemos las remeras de los pedidos reservados.</p>
+  </div>
+  <div class="prev-cards">
+    <article><b>Precio especial de preventa</b><p>Tenés 10% OFF sobre el precio de lista y un 5% extra pagando por transferencia.</p></article>
+    <article><b>Tu modelo, color y talle asegurados</b><p>Cuatro diseños, cada uno en versión Negra o Blanca, del talle S al XL. Elegís sin quedarte afuera de un talle.</p></article>
+    <article><b>Sin sorpresas con la entrega</b><p>No pagás en la web. Armás tu reserva por WhatsApp y antes de pagar te confirmamos la fecha estimada de entrega.</p></article>
   </div>
 </section>
 
 <section id="shape" class="drop">
-  <div class="head"><h2>Drop 01: SHAPE</h2><p>10% OFF en todas. Pagando por transferencia, 5% más.</p></div>
+  <div class="head">
+    <p class="kicker">Drop 01 · Preventa</p>
+    <h2>Elegí tu remera SHAPE</h2>
+  </div>
   <div class="grid" id="grid"></div>
   <div class="pack">
-    <div><h3>Llevate el drop completo</h3><p><span id="packText"></span><span id="packPrice"></span></p></div>
+    <div class="packinfo">
+      <h3>Llevate el drop completo</h3>
+      <p><span id="packText"></span><span id="packPrice"></span></p>
+      <p class="packnota">Elegí abajo el color de cada modelo y el talle. Si preferís talles distintos por remera, sumalas desde cada producto.</p>
+    </div>
     <div class="packform">
+      <div class="packcolores" id="packColores"></div>
       <div class="sizes" id="packSizes" role="group" aria-label="Talle del pack"></div>
-      <button class="btn solid" type="button" id="packAdd">Agregar las 3</button>
+      <button class="btn solid" type="button" id="packAdd">Agregar las 4</button>
     </div>
   </div>
 </section>
 
 <section class="steps">
-  <h2>Comprar es así de fácil</h2>
+  <p class="kicker">Paso a paso</p>
+  <h2>Reservar en la preventa es así</h2>
   <ol>
-    <li><b>Elegí remera y talle</b><span>Sumala al carrito.</span></li>
-    <li><b>Mandá el pedido</b><span>Sale armado por WhatsApp.</span></li>
-    <li><b>Coordinamos y listo</b><span>Confirmamos pago y envío con vos.</span></li>
+    <li><b>Elegí modelo, color y talle</b><span>Cada remera va en Negra o Blanca. Revisá frente, espalda y guía de talles antes de sumar.</span></li>
+    <li><b>Mandá tu reserva por WhatsApp</b><span>El carrito arma solo el mensaje de preventa con tus modelos, colores, talles y total.</span></li>
+    <li><b>Confirmamos y producimos</b><span>Te respondemos con el plazo estimado y la forma de pago. Recién ahí coordinamos el pago y te avisamos cuando salga tu pedido.</span></li>
   </ol>
 </section>
 
@@ -79,6 +113,7 @@
     <p>Somos muy amigos y los dueños de Coaster. La marca tiene onda surf, pero no hace falta vivir al lado del mar: es para el que se mueve con los suyos, sale sin mucho plan y quiere una remera que diga algo.</p>
     <p>El nombre nos costó un montón, pero creemos que le pegamos.</p>
     <p>En el surf, <em>shapear</em> es darle forma a una tabla. Con SHAPE, nuestro primer drop, le damos forma a la marca. Son remeras que nos pondríamos nosotros.</p>
+    <p>Este primer drop sale en preventa: quienes reservan ahora nos ayudan a dar forma a lo que viene desde el día uno.</p>
   </div>
 </section>
 
@@ -97,18 +132,33 @@
 
 <section id="info" class="info">
   <div>
+    <p class="kicker">Preguntas frecuentes</p>
     <h2>Antes de comprar</h2>
-    <details open><summary>Envíos</summary><p>Llevando 3 remeras o más, el envío lo pagamos nosotros. Con menos de 3, el costo lo coordinamos por WhatsApp según dónde estés.</p></details>
-    <details><summary>Cómo se compra</summary><p>Elegís talle, sumás al carrito y tocás “Enviar pedido por WhatsApp”. Ahí confirmamos stock, envío y pago.</p></details>
-    <details><summary>Formas de pago</summary><p>Todo tiene 10% OFF. Con transferencia se descuenta un 5% más sobre ese precio. Otros medios se coordinan por WhatsApp.</p></details>
-    <details><summary>Guía de talles</summary><table class="talles"><caption>Medidas en cm</caption><tr><th>Talle</th><th>Largo</th><th>Ancho</th><th>Manga</th></tr><tr><th>S</th><td>73</td><td>55</td><td>23</td></tr><tr><th>M</th><td>76</td><td>57</td><td>25</td></tr><tr><th>L</th><td>77</td><td>58</td><td>26</td></tr><tr><th>XL</th><td>79</td><td>60</td><td>27</td></tr></table><p>Tip: medí una remera que te quede bien, apoyada en la mesa, y compará.</p></details>
-    <details id="devoluciones"><summary>Devoluciones</summary><p>Aceptamos devoluciones. El costo del envío de vuelta corre por tu cuenta.</p><p>Excepción: si comprás online y te arrepentís dentro de los 10 días corridos de recibir el pedido, podés cancelar la compra sin costo, como marca la Ley de Defensa del Consumidor.</p></details>
-    <p class="mail">¿Preguntas? Escribinos a <a href="mailto:coaster.surf@gmail.com">coaster.surf@gmail.com</a></p>
+    <details open><summary>¿Cómo funciona la preventa?</summary><p>Al hacer un pedido durante la preventa reservás tu remera dentro de la primera producción del Drop 01. No hay pago automático en la web: tu carrito nos manda el detalle por WhatsApp y ahí confirmamos juntos el plazo estimado de entrega y la forma de pago antes de que abones.</p><p>Una vez que cierra la preventa pasamos a producción y te vamos avisando por WhatsApp el avance hasta que tu pedido sale hacia tu ciudad. El derecho de arrepentimiento de 10 días corridos desde que recibís tu compra aplica igual.</p></details>
+    <details><summary>¿De qué colores viene? ¿Y la espalda?</summary><p>Cada modelo viene en dos versiones del mismo diseño: Negra y Blanca. Podés elegir el color y deslizar las fotos de lado tanto en la tarjeta como dentro del producto.</p></details>
+    <details><summary>Envíos y entregas</summary><p>Llevando 3 remeras o más, el envío lo pagamos nosotros. Con menos de 3, el costo lo coordinamos por WhatsApp según dónde estés. Los envíos se hacen cuando termina la producción de la preventa: te confirmamos la fecha estimada antes de pagar y te avisamos con el seguimiento cuando despachamos.</p></details>
+    <details><summary>Cómo reservar</summary><p>Elegís modelo, color y talle, sumás al carrito y tocás “Reservar preventa por WhatsApp”. Se abre WhatsApp con el mensaje ya armado; solo tenés que enviarlo. La reserva queda confirmada cuando te respondemos con el plazo de entrega y coordinamos el pago.</p></details>
+    <details><summary>Formas de pago</summary><p>En preventa todo tiene 10% OFF. Con transferencia se descuenta un 5% más sobre ese precio. Otros medios se coordinan por WhatsApp.</p></details>
+    <details id="guia-talles"><summary>Guía de talles y recomendador</summary><table class="talles"><caption>Medidas en cm</caption><tr><th>Talle</th><th>Largo</th><th>Ancho</th><th>Manga</th></tr><tr><th>S</th><td>73</td><td>55</td><td>23</td></tr><tr><th>M</th><td>76</td><td>57</td><td>25</td></tr><tr><th>L</th><td>77</td><td>58</td><td>26</td></tr><tr><th>XL</th><td>79</td><td>60</td><td>27</td></tr></table><p>Tip: medí una remera tuya que te quede bien, apoyada en la mesa, y compará el ancho (de sisa a sisa) y el largo con la tabla.</p>
+      <div class="recomendador">
+        <h3>Recomendador de talle (orientativo)</h3>
+        <p>Ingresá tu altura y peso aproximados. Después compará la sugerencia con la tabla.</p>
+        <div class="recform">
+          <label>Altura (cm)<input id="recAltura" type="number" inputmode="numeric" min="140" max="215" placeholder="Ej: 175"></label>
+          <label>Peso (kg)<input id="recPeso" type="number" inputmode="numeric" min="40" max="150" placeholder="Ej: 72"></label>
+        </div>
+        <p id="recResultado" class="recres" aria-live="polite">Completá altura y peso para ver una sugerencia.</p>
+      </div>
+    </details>
+    <details><summary>Cuidados para que dure más</summary><p>Para cuidar la tela y las estampas: lavá la remera del revés con agua fría, con colores similares y sin lavandina. Secala a la sombra o a la fresca, del revés, y evitá el secador. Si la planchás, hacelo del revés y nunca pases la plancha directamente sobre la estampa.</p></details>
+    <details id="devoluciones"><summary>Devoluciones</summary><p>Aceptamos devoluciones. En devoluciones por cambio de talle o gusto, el costo del envío de vuelta corre por tu cuenta (escribinos antes por WhatsApp así te ayudamos a encontrar tu talle). Si el producto llega con una falla, el costo del envío corre por cuenta de Coaster.</p><p>Si comprás online y te arrepentís dentro de los 10 días corridos de recibir el pedido, podés cancelar la compra sin costo, como marca la Ley de Defensa del Consumidor.</p></details>
+    <p class="mail">¿Preguntas sobre tu reserva? Escribinos a <a href="mailto:coaster.surf@gmail.com">coaster.surf@gmail.com</a> o por WhatsApp.</p>
   </div>
 </section>
 <section class="next">
-  <h2>Lo que viene</h2>
-  <p>SHAPE es el primer drop. Pedinos que te avisemos antes del próximo.</p>
+  <p class="kicker">Lo que viene</p>
+  <h2>Enterate antes del próximo drop</h2>
+  <p>SHAPE es el primero. Dejanos tu contacto para que te avisemos antes de que abra la próxima preventa y no te quedes sin tu modelo ni tu talle.</p>
   <a class="btn" id="avisame" target="_blank" rel="noopener">Avisame por WhatsApp</a>
 </section>
 <section id="legales" class="legal">
@@ -120,19 +170,20 @@
   </details>
   <details id="terminos"><summary>Términos y condiciones</summary>
     <h3>Quiénes somos</h3><p>Coaster es una marca de remeras de Juanse y Lolo. Al hacer un pedido en este sitio aceptás estas condiciones.</p>
-    <h3>Precios</h3><p>Los precios están en pesos argentinos. Todas las remeras tienen 10% de descuento sobre el precio de lista y, pagando por transferencia, un 5% adicional sobre el precio ya rebajado.</p>
-    <h3>Pedidos</h3><p>El carrito arma un mensaje de WhatsApp. La compra queda confirmada cuando te respondemos con la disponibilidad, el envío y la forma de pago.</p>
-    <h3>Envíos</h3><p>Llevando 3 remeras o más, el envío lo pagamos nosotros. Con menos de 3, te informamos el costo antes de que pagues.</p>
+    <h3>Precios</h3><p>Los precios están en pesos argentinos. Durante la preventa todas las remeras tienen 10% de descuento sobre el precio de lista y, pagando por transferencia, un 5% adicional sobre el precio ya rebajado.</p>
+    <h3>Preventa</h3><p>Los pedidos realizados durante la preventa reservan tu remera dentro de la primera producción del Drop 01. Antes de que pagues te confirmamos por WhatsApp la fecha estimada de entrega junto con la forma de pago. Si por algún motivo de producción la fecha estimada cambiara, te avisamos por WhatsApp; si el nuevo plazo no te sirve, podés cancelar la reserva y te devolvemos lo abonado.</p>
+    <h3>Pedidos</h3><p>El carrito arma un mensaje de WhatsApp con la preventa. La reserva queda confirmada cuando te respondemos con la disponibilidad del talle y color elegidos, la fecha estimada de entrega, el envío y la forma de pago.</p>
+    <h3>Envíos</h3><p>Se despachan al finalizar la producción de la preventa. Llevando 3 remeras o más, el envío lo pagamos nosotros. Con menos de 3, te informamos el costo antes de que pagues.</p>
     <h3>Devoluciones</h3><p>Si ejercés el derecho de arrepentimiento, los gastos de devolución son nuestros. En otras devoluciones, el envío corre por tu cuenta, salvo que sea por una falla del producto.</p>
     <h3>Garantía legal</h3><p>Los productos con defectos o fallas tienen la garantía legal de la Ley 24.240 de Defensa del Consumidor (6 meses desde la entrega para productos nuevos).</p>
     <h3>Consultas y reclamos</h3><p>Atención al cliente de Coaster: coaster.surf@gmail.com, o por WhatsApp al 351 771-4497 y 351 258-2571. También podés reclamar ante Defensa del Consumidor de tu jurisdicción.</p>
   </details>
   <details id="privacidad"><summary>Política de privacidad</summary>
     <h3>Responsable</h3><p>Coaster (Juanse y Lolo). Contacto: coaster.surf@gmail.com.</p>
-    <h3>Qué datos pedimos</h3><p>Los que vos escribís: nombre, ciudad y código postal en el pedido, y nombre y opinión en una reseña. Al escribirnos también recibimos tu número de WhatsApp o tu mail.</p>
+    <h3>Qué datos pedimos</h3><p>Los que vos escribís: nombre y ciudad/código postal en la reserva (y altura/peso si usás el recomendador de talle, que se calcula únicamente en tu navegador y no se guarda ni se envía), y nombre y opinión en una reseña. Al escribirnos también recibimos tu número de WhatsApp o tu mail.</p>
     <h3>Para qué los usamos</h3><p>Para preparar y enviar tu pedido, responder consultas, avisarte de un próximo drop si nos lo pedís y publicar tu reseña con tu nombre. No vendemos tus datos.</p>
     <h3>Si es obligatorio</h3><p>Es voluntario. Sin los datos necesarios no podemos preparar o enviar el pedido. Si están mal, puede demorarse o no llegar.</p>
-    <h3>Quiénes intervienen</h3><p>Los mensajes viajan por WhatsApp (Meta) o por tu proveedor de mail. El sitio está alojado en Netlify y carga su tipografía desde Google, que pueden recibir datos técnicos como tu dirección IP. Estos servicios pueden procesar datos fuera de Argentina.</p>
+    <h3>Quiénes intervienen</h3><p>Los mensajes viajan por WhatsApp (Meta) o por tu proveedor de mail. El sitio está alojado en GitHub Pages (GitHub) —y copias de prueba en Netlify— y carga su tipografía desde Google, que pueden recibir datos técnicos como tu dirección IP. Estos servicios pueden procesar datos fuera de Argentina.</p>
     <h3>En tu dispositivo</h3><p>Tu navegador guarda el carrito para que no se pierda. Podés borrarlo limpiando los datos del sitio.</p>
     <h3>Tus derechos</h3><p>Podés pedir acceso, corrección o eliminación de tus datos escribiendo a coaster.surf@gmail.com. El acceso es gratuito a intervalos de no menos de seis meses, salvo que acredites un interés legítimo (art. 14, inc. 3, Ley 25.326).</p>
     <p>LA AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
@@ -144,27 +195,28 @@
   <img src="img/logo.png" alt="Coaster">
   <p><a href="mailto:coaster.surf@gmail.com">coaster.surf@gmail.com</a></p>
   <p><a data-wa="0" target="_blank" rel="noopener">WhatsApp 351 771-4497</a><br><a data-wa="1" target="_blank" rel="noopener">WhatsApp 351 258-2571</a></p>
-  <a class="btn" href="admin.html">Acceso de administradores</a>
+  <p class="admin-link"><a href="admin.html">Acceso de administradores</a></p>
 </footer>
 
-<div class="buybar" id="buybar" hidden><span><b id="desde"></b> por transferencia</span><a class="btn solid" href="#shape">Elegir remera</a></div>
-<a class="float" id="float" target="_blank" rel="noopener">WhatsApp</a>
+<div class="buybar" id="buybar" hidden><span><b id="desde"></b> por transferencia</span><a class="btn solid" href="#shape">Reservar preventa</a></div>
+<a class="float" id="float" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">WhatsApp</a>
 <div class="toast" id="toast" role="status"></div>
 
-<dialog id="cart" aria-label="Carrito">
+<dialog id="cart" aria-label="Carrito de preventa">
   <div class="top"><h2>Tu carrito</h2><button type="button" id="close">Cerrar</button></div>
+  <p class="cart-prev">Preventa Drop 01 SHAPE · Reservá sin pagar en la web</p>
   <div class="ship"><p id="shipText"></p><div class="bar"><i id="shipBar"></i></div></div>
   <ul id="items"></ul>
   <div id="checkout">
     <fieldset><legend>Cómo vas a pagar</legend>
-      <label><input type="radio" name="pay" value="t" checked> Transferencia (5% extra)</label>
-      <label><input type="radio" name="pay" value="o"> Otro medio</label>
+      <label><input type="radio" name="pay" value="t" checked> Transferencia (5% extra OFF)</label>
+      <label><input type="radio" name="pay" value="o"> Otro medio (a coordinar)</label>
     </fieldset>
     <input id="name" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="name">
-    <input id="city" placeholder="Ciudad y código postal" aria-label="Ciudad y código postal">
+    <input id="city" placeholder="Ciudad y código postal" aria-label="Ciudad y código postal" autocomplete="address-level2">
     <dl id="totals"></dl>
-    <a class="btn solid wide" id="send" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
-    <p class="aviso">Al enviar, tus datos se usan según la <a href="#privacidad">política de privacidad</a>.</p>
+    <a class="btn solid wide" id="send" target="_blank" rel="noopener">Reservar preventa por WhatsApp</a>
+    <p class="aviso">Al enviar, abrís WhatsApp con tu reserva de preventa armada. Confirmamos fecha estimada de entrega y pago en la charla, sin cargos en este sitio. Tus datos se usan según la <a href="#privacidad">política de privacidad</a>.</p>
   </div>
 </dialog>
 

@@ -11,102 +11,245 @@ const suma = f => carrito.reduce((a, i) => a + f(i), 0);
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } };
 
-let carrito = leer('coaster-carrito', []).filter(i => buscar(i.id)?.talles.includes(i.talle) && i.n > 0);
+// Colores y fotos: soporta productos con "colores" y también productos viejos con "color"/"fotos".
+const coloresDe = p => (p && Array.isArray(p.colores) && p.colores.length
+  ? p.colores.filter(c => c && c.nombre)
+  : [{ nombre: p?.color || '', fotos: p?.fotos || [] }]).map(c => ({ nombre: String(c.nombre), fotos: Array.isArray(c.fotos) ? c.fotos.filter(Boolean) : [] }));
+const colorObj = (p, nombre) => coloresDe(p).find(c => c.nombre === nombre) || coloresDe(p)[0];
+const fotosDe = (p, colorNombre) => {
+  const c = colorObj(p, colorNombre);
+  const fs = c && c.fotos.length ? c.fotos : (p?.fotos || []);
+  return fs.length ? fs : ['img/logo.png'];
+};
+const swatch = nombre => /blanc|white/i.test(nombre) ? '#f5f5f5' : /negr|black/i.test(nombre) ? '#161616' : '#8fa3bf';
+
+let carrito = (Array.isArray(leer('coaster-carrito', [])) ? leer('coaster-carrito', []) : [])
+  .filter(i => i && buscar(i.id)?.talles.includes(i.talle) && Number(i.n) > 0)
+  .map(i => {
+    const cs = coloresDe(buscar(i.id));
+    return { id: i.id, talle: i.talle, color: cs.some(c => c.nombre === i.color) ? i.color : cs[0].nombre, n: Number(i.n) };
+  });
 // Reparto de pedidos: cada visitante arranca en un número al azar y después va uno y uno.
 let turno = leer('coaster-turno', Math.random() < 0.5 ? 0 : 1) === 1 ? 1 : 0;
 guardar('coaster-turno', turno);
 
 const botonesTalle = talles => TALLES.map(t => `<button type="button" data-talle="${t}" aria-pressed="false"${talles.includes(t) ? '' : ' disabled title="Sin stock"'}>${t}</button>`).join('');
 const precios = p => `<s>${plata(p.precio)}</s><strong>${plata(conOff(p.precio))}</strong>`;
+const botonesColorHTML = (p, sel) => coloresDe(p).map(c =>
+  `<button type="button" class="color-pill" data-color="${esc(c.nombre)}" aria-pressed="${c.nombre === sel}"><i style="background:${swatch(c.nombre)}"></i><span>${esc(c.nombre)}</span></button>`
+).join('');
 
-$('#grid').innerHTML = PRODUCTOS.map(p => `
-  <article class="card" data-id="${esc(p.id)}">
-    <a class="photo" href="#producto/${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}"><img src="${esc(p.fotos[0] || 'img/logo.png')}" alt="${esc(p.nombre)}"><span class="off">${OFF * 100}% OFF</span></a>
+// Fotos deslizables: touch en celular y arrastre con mouse en compu. Al arrastrar no abre el producto.
+function hacerDeslizable(caja, alCambiar) {
+  let arrastrando = false, x0 = 0, sl0 = 0, movio = false;
+  const posicion = () => {
+    const total = caja.children.length;
+    if (!total || !caja.clientWidth) return [0, total];
+    return [Math.min(total - 1, Math.max(0, Math.round(caja.scrollLeft / caja.clientWidth))), total];
+  };
+  caja.addEventListener('scroll', () => {
+    const [i, total] = posicion();
+    if (total) alCambiar(i, total);
+  }, { passive: true });
+  caja.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    arrastrando = true; movio = false; x0 = e.clientX; sl0 = caja.scrollLeft;
+  });
+  addEventListener('pointermove', e => {
+    if (!arrastrando) return;
+    const dx = e.clientX - x0;
+    if (Math.abs(dx) > 5) { movio = true; caja.classList.add('arrastrando'); }
+    if (movio) caja.scrollLeft = sl0 - dx;
+  });
+  const soltar = () => {
+    if (!arrastrando) return;
+    arrastrando = false;
+    caja.classList.remove('arrastrando');
+    if (movio && caja.clientWidth) caja.scrollTo({ left: posicion()[0] * caja.clientWidth, behavior: 'smooth' });
+  };
+  addEventListener('pointerup', soltar);
+  addEventListener('pointercancel', soltar);
+  caja.addEventListener('click', e => {
+    if (movio) { e.preventDefault(); e.stopPropagation(); movio = false; }
+  }, true);
+}
+function moverCaja(caja, dir) {
+  if (!caja || !caja.clientWidth || !caja.children.length) return;
+  const destino = Math.max(0, Math.min(caja.children.length - 1, Math.round(caja.scrollLeft / caja.clientWidth) + dir));
+  caja.scrollTo({ left: destino * caja.clientWidth, behavior: 'smooth' });
+}
+
+function fotosHTML(p, color, fotos) {
+  return fotos.map((f, i) => `<img src="${esc(f)}" alt="${esc(p.nombre)} · Color ${esc(color)} · Foto ${i + 1}" draggable="false">`).join('');
+}
+
+function pintarCard(card) {
+  const p = buscar(card.dataset.id); if (!p) return;
+  const fotos = fotosDe(p, card.dataset.colorSel), track = card.querySelector('.ctrack');
+  track.innerHTML = fotosHTML(p, card.dataset.colorSel, fotos);
+  track.scrollLeft = 0;
+  const ind = card.querySelector('.cind');
+  ind.hidden = fotos.length < 2;
+  ind.textContent = `1/${fotos.length}`;
+  card.querySelectorAll('.colores [data-color]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color === card.dataset.colorSel)));
+}
+
+$('#grid').innerHTML = PRODUCTOS.map(p => {
+  const cs = coloresDe(p), c0 = cs[0].nombre, fotos = fotosDe(p, c0);
+  return `
+  <article class="card" data-id="${esc(p.id)}" data-color-sel="${esc(c0)}">
+    <div class="media">
+      <a class="photo" href="#producto/${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}"><div class="ctrack">${fotosHTML(p, c0, fotos)}</div></a>
+      <span class="off">Preventa · ${OFF * 100}% OFF</span>
+      <span class="zind cind" aria-hidden="true"${fotos.length < 2 ? ' hidden' : ''}>1/${fotos.length}</span>
+    </div>
     <h3><a href="#producto/${esc(p.id)}">${esc(p.nombre)}</a></h3>
+    <div class="colores" role="group" aria-label="Color de ${esc(p.nombre)}">${botonesColorHTML(p, c0)}</div>
     <p class="price">${precios(p)}</p>
     <p class="transfer">${plata(conTransfer(p.precio))} con transferencia</p>
-    <p class="save">Ahorrás ${plata(p.precio - conTransfer(p.precio))}</p>
     <div class="sizes" role="group" aria-label="Talle">${botonesTalle(p.talles)}</div>
     <button type="button" class="btn add">Agregar al carrito</button>
-  </article>`).join('') || '<p>Pronto cargamos productos nuevos.</p>';
+  </article>`;
+}).join('') || '<p>Pronto cargamos los modelos del Drop 01.</p>';
+
+document.querySelectorAll('.card .ctrack').forEach(caja => {
+  hacerDeslizable(caja, (i, total) => {
+    const ind = caja.closest('.card')?.querySelector('.cind');
+    if (ind) ind.textContent = `${i + 1}/${total}`;
+  });
+});
+$('#grid').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const card = e.target.closest('.card'); if (!card) return;
+  e.preventDefault();
+  moverCaja(card.querySelector('.ctrack'), e.key === 'ArrowRight' ? 1 : -1);
+});
 
 // El pack del drop completo solo se ofrece si hay algún talle común a todos.
-const tallesPack = TALLES.filter(t => PRODUCTOS.every(p => p.talles.includes(t)));
+const tallesPack = TALLES.filter(t => PRODUCTOS.length > 0 && PRODUCTOS.every(p => p.talles.includes(t)));
 const lista = PRODUCTOS.reduce((a, p) => a + p.precio, 0);
 $('.pack').hidden = PRODUCTOS.length < 2 || !tallesPack.length;
 $('#packSizes').innerHTML = botonesTalle(tallesPack);
+$('#packColores').innerHTML = PRODUCTOS.map(p => {
+  const cs = coloresDe(p);
+  const corto = p.nombre.replace(/^Remera\s+/i, '');
+  return `<label><span>${esc(corto)}</span><select data-packcolor="${esc(p.id)}" aria-label="Color para ${esc(p.nombre)}">${cs.map(c => `<option value="${esc(c.nombre)}">${esc(c.nombre)}</option>`).join('')}</select></label>`;
+}).join('');
 $('#packText').textContent = `Las ${PRODUCTOS.length} prendas${PRODUCTOS.length >= GRATIS_DESDE ? ' con envío gratis' : ''}. `;
-$('#packPrice').innerHTML = `<s>${plata(lista)}</s> <strong>${plata(conOff(lista))}</strong>, o ${plata(conTransfer(lista))} por transferencia.`;
+$('#packPrice').innerHTML = `<s>${plata(lista)}</s> <strong>${plata(conOff(lista))}</strong> o ${plata(conTransfer(lista))} por transferencia.`;
 $('#packAdd').textContent = `Agregar las ${PRODUCTOS.length}`;
 
-const frases = [`${OFF * 100}% OFF EN TODO`, `${OFF_TRANSFER * 100}% EXTRA CON TRANSFERENCIA`, `ENVÍO GRATIS DESDE ${GRATIS_DESDE} REMERAS`, 'TALLES S A XL'];
+const frases = ['PREVENTA DROP 01 SHAPE ABIERTA', `${OFF * 100}% OFF DE LANZAMIENTO`, `${OFF_TRANSFER * 100}% EXTRA CON TRANSFERENCIA`, `ENVÍO GRATIS DESDE ${GRATIS_DESDE} REMERAS`, 'NEGRA O BLANCA · TALLES S A XL'];
 const tira = frases.map(f => `<span>${f}</span><span>//</span>`).join('');
 $('#tick').innerHTML = tira.repeat(6);
 
 let aviso;
 function toast(texto) { $('#toast').textContent = texto; clearTimeout(aviso); aviso = setTimeout(() => $('#toast').textContent = '', 2400); }
 
-function sumar(id, talle, n = 1) {
-  const item = carrito.find(i => i.id === id && i.talle === talle);
-  if (item) item.n += n; else carrito.push({ id, talle, n });
+function sumar(id, talle, color, n = 1) {
+  const p = buscar(id); if (!p) return;
+  const cs = coloresDe(p);
+  color = cs.some(c => c.nombre === color) ? color : cs[0].nombre;
+  const item = carrito.find(i => i.id === id && i.talle === talle && i.color === color);
+  if (item) item.n += n; else carrito.push({ id, talle, color, n });
   carrito = carrito.filter(i => i.n > 0);
   dibujar();
 }
 
 document.addEventListener('click', e => {
   const talle = e.target.closest('[data-talle]');
-  if (talle) talle.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === talle));
+  if (talle && !talle.disabled) talle.parentElement.querySelectorAll('[data-talle]').forEach(b => b.setAttribute('aria-pressed', String(b === talle)));
 });
-const elegido = el => el.querySelector('[aria-pressed=true]')?.dataset.talle;
+const elegido = el => el?.querySelector('[data-talle][aria-pressed=true]')?.dataset.talle;
 
 $('#grid').addEventListener('click', e => {
   const card = e.target.closest('.card'); if (!card) return;
+  const cb = e.target.closest('button[data-color]');
+  if (cb) { card.dataset.colorSel = cb.dataset.color; pintarCard(card); return; }
   if (e.target.closest('.add')) {
-    const t = elegido(card); if (!t) return toast('Elegí tu talle primero');
-    sumar(card.dataset.id, t); $('#cart').showModal();
+    const t = elegido(card.querySelector('.sizes')); if (!t) return toast('Elegí tu talle primero');
+    sumar(card.dataset.id, t, card.dataset.colorSel); $('#cart').showModal();
   }
 });
 $('#packAdd').onclick = () => {
   const t = elegido($('#packSizes')); if (!t) return toast('Elegí tu talle primero');
-  PRODUCTOS.forEach(p => sumar(p.id, t)); $('#cart').showModal();
+  PRODUCTOS.forEach(p => {
+    const s = document.querySelector(`[data-packcolor="${CSS.escape(p.id)}"]`);
+    sumar(p.id, t, s ? s.value : coloresDe(p)[0].nombre);
+  });
+  $('#cart').showModal();
 };
 
 // Página de cada producto: index.html#producto/id
-let enDetalle;
+// Las fotos se ven deslizando de lado (touch o arrastrando con el mouse), sin botones de frente/espalda.
+let enDetalle = null, colorDetalle = '';
+function pintarDetalleFotos() {
+  if (!enDetalle) return;
+  const fotos = fotosDe(enDetalle, colorDetalle), caja = $('#zFotos');
+  caja.innerHTML = fotos.map((f, i) => `<img src="${esc(f)}" alt="${esc(enDetalle.nombre)} · Color ${esc(colorDetalle)} · Foto ${i + 1}" draggable="false">`).join('');
+  caja.scrollLeft = 0;
+  $('#zIndice').hidden = fotos.length < 2;
+  $('#zIndice').textContent = `1/${fotos.length}`;
+}
+hacerDeslizable($('#zFotos'), (i, total) => { $('#zIndice').textContent = `${i + 1}/${total}`; });
+$('#zFotos').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  moverCaja($('#zFotos'), e.key === 'ArrowRight' ? 1 : -1);
+});
+// Link para compartir: dominio oficial + sección del producto (sin /index.html ni direcciones locales).
+const URL_TIENDA = 'https://coaster.qd.je/';
+function actualizarShare() {
+  if (!enDetalle) return;
+  const link = `${URL_TIENDA}#producto/${encodeURIComponent(enDetalle.id)}`;
+  $('#zShare').href = `https://wa.me/?text=${encodeURIComponent(`¡Mirá la preventa de Coaster! ${enDetalle.nombre} en versión ${colorDetalle}: ${link}`)}`;
+}
+function pintarDetalleColor() {
+  $('#zColor').textContent = `Color: ${colorDetalle}`;
+  $('#zColores').querySelectorAll('[data-color]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color === colorDetalle)));
+  pintarDetalleFotos();
+  actualizarShare();
+}
 function ruta() {
   const id = location.hash.startsWith('#producto/') && decodeURIComponent(location.hash.slice(10));
   const p = id && buscar(id);
   const estaba = document.body.classList.contains('viendo');
   document.body.classList.toggle('viendo', !!p);
   $('#producto').hidden = !p;
-  document.title = p ? `${p.nombre} | Coaster` : 'Coaster';
+  document.title = p ? `${p.nombre} · Preventa | Coaster` : 'Coaster · Preventa Drop 01 SHAPE';
   if (!p) {
+    enDetalle = null;
     // Al volver desde un producto, ir a la sección pedida (antes estaba oculta).
-    if (estaba) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    if (estaba && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     return;
   }
+  const cambio = !enDetalle || enDetalle.id !== p.id;
   enDetalle = p;
-  const fotos = p.fotos.length ? p.fotos : ['img/logo.png'];
-  $('#zImg').src = fotos[0]; $('#zImg').alt = p.nombre;
-  $('#zFotos').innerHTML = fotos.length > 1 ? fotos.map((f, i) => `<button type="button" aria-label="Foto ${i + 1}"><img src="${esc(f)}" alt=""></button>`).join('') : '';
+  if (cambio || !coloresDe(p).some(c => c.nombre === colorDetalle)) {
+    colorDetalle = coloresDe(p)[0].nombre;
+  }
   $('#zName').textContent = p.nombre;
-  $('#zColor').textContent = p.color ? `Color: ${p.color}` : '';
+  $('#zColores').innerHTML = botonesColorHTML(p, colorDetalle);
   $('#zPrice').innerHTML = precios(p);
   $('#zTransfer').textContent = `${plata(conTransfer(p.precio))} con transferencia`;
+  $('#zSave').textContent = `Ahorrás ${plata(p.precio - conTransfer(p.precio))} respecto del precio de lista`;
   $('#zDesc').textContent = p.descripcion;
   $('#zSizes').innerHTML = botonesTalle(p.talles);
   $('#zMsg').textContent = p.talles.length ? '' : 'Sin stock por ahora.';
   $('#zAdd').disabled = $('#zBuy').disabled = !p.talles.length;
-  const link = location.href;
-  $('#zShare').href = `https://wa.me/?text=${encodeURIComponent(`Mirá esto de Coaster: ${p.nombre} ${link}`)}`;
+  pintarDetalleColor();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
-$('#zFotos').onclick = e => { const b = e.target.closest('button'); if (b) $('#zImg').src = b.firstElementChild.src; };
+$('#zColores').addEventListener('click', e => {
+  const b = e.target.closest('[data-color]'); if (!b || !enDetalle) return;
+  colorDetalle = b.dataset.color;
+  pintarDetalleColor();
+});
 function comprar() {
   const t = elegido($('#zSizes'));
   if (!t) return $('#zMsg').textContent = 'Elegí tu talle primero';
   $('#zMsg').textContent = '';
-  sumar(enDetalle.id, t); $('#cart').showModal();
+  sumar(enDetalle.id, t, colorDetalle); $('#cart').showModal();
 }
 $('#zAdd').onclick = comprar;
 $('#zBuy').onclick = () => { comprar(); if ($('#cart').open) $('#name').focus(); };
@@ -116,19 +259,33 @@ $('#close').onclick = () => $('#cart').close();
 $('#cart').addEventListener('click', e => {
   if (e.target === $('#cart')) return $('#cart').close();
   const b = e.target.closest('[data-n]');
-  if (b) sumar(b.dataset.id, b.dataset.t, Number(b.dataset.n));
+  if (b) sumar(b.dataset.id, b.dataset.t, b.dataset.c, Number(b.dataset.n));
+});
+$('#items').addEventListener('change', e => {
+  const sel = e.target.closest('.cart-color'); if (!sel) return;
+  const idx = carrito.findIndex(i => i.id === sel.dataset.id && i.talle === sel.dataset.t && i.color === sel.dataset.c);
+  if (idx < 0) return dibujar();
+  const nuevo = sel.value;
+  const otro = carrito.findIndex((i, j) => j !== idx && i.id === carrito[idx].id && i.talle === carrito[idx].talle && i.color === nuevo);
+  if (otro >= 0) { carrito[otro].n += carrito[idx].n; carrito.splice(idx, 1); }
+  else carrito[idx].color = nuevo;
+  dibujar();
 });
 $('#checkout').addEventListener('input', armarMensaje);
+$('#checkout').addEventListener('change', armarMensaje);
 
 function dibujar() {
   guardar('coaster-carrito', carrito);
   const n = suma(i => i.n);
   $('#count').textContent = n;
   $('#items').innerHTML = carrito.map(i => {
-    const p = buscar(i.id);
-    const d = `data-id="${i.id}" data-t="${i.talle}"`;
-    return `<li><img src="${esc(p.fotos[0] || 'img/logo.png')}" alt=""><div><b>${esc(p.nombre)}</b><small>Talle ${i.talle}</small>${plata(conOff(p.precio) * i.n)}</div>
-      <div class="qty"><button type="button" ${d} data-n="-1" aria-label="Quitar una">−</button><span>${i.n}</span><button type="button" ${d} data-n="1" aria-label="Sumar una">+</button></div></li>`;
+    const p = buscar(i.id); if (!p) return '';
+    const cs = coloresDe(p);
+    const selColor = cs.length > 1
+      ? `<select class="cart-color" data-id="${esc(i.id)}" data-t="${esc(i.talle)}" data-c="${esc(i.color)}" aria-label="Cambiar color de ${esc(p.nombre)}">${cs.map(c => `<option value="${esc(c.nombre)}"${c.nombre === i.color ? ' selected' : ''}>Color: ${esc(c.nombre)}</option>`).join('')}</select>`
+      : `<small>Color: ${esc(i.color)}</small>`;
+    return `<li><img src="${esc(fotosDe(p, i.color)[0])}" alt=""><div><b>${esc(p.nombre)}</b><small>Talle ${esc(i.talle)}</small>${selColor}<span class="li-precio">${plata(conOff(p.precio) * i.n)}</span></div>
+      <div class="qty"><button type="button" data-id="${esc(i.id)}" data-t="${esc(i.talle)}" data-c="${esc(i.color)}" data-n="-1" aria-label="Quitar una">−</button><span>${i.n}</span><button type="button" data-id="${esc(i.id)}" data-t="${esc(i.talle)}" data-c="${esc(i.color)}" data-n="1" aria-label="Sumar una">+</button></div></li>`;
   }).join('');
   const faltan = GRATIS_DESDE - n;
   $('#shipText').textContent = n === 0 ? `Tu carrito está vacío. Con ${GRATIS_DESDE} remeras el envío es gratis.`
@@ -140,20 +297,30 @@ function dibujar() {
 
 function armarMensaje() {
   const n = suma(i => i.n);
+  if (!n) { $('#totals').innerHTML = ''; $('#send').href = '#'; return; }
   const transfer = $('[name=pay]:checked').value === 't';
   const lista = suma(i => buscar(i.id).precio * i.n), sub = conOff(lista), total = transfer ? conTransfer(lista) : sub;
   const gratis = n >= GRATIS_DESDE;
-  $('#totals').innerHTML = `<dt>Precio de lista</dt><dd><s>${plata(lista)}</s></dd><dt>${OFF * 100}% OFF</dt><dd>−${plata(lista - sub)}</dd>`
+  $('#totals').innerHTML = `<dt>Precio de lista</dt><dd><s>${plata(lista)}</s></dd><dt>${OFF * 100}% OFF preventa</dt><dd>−${plata(lista - sub)}</dd>`
     + (transfer ? `<dt>${OFF_TRANSFER * 100}% transferencia</dt><dd>−${plata(sub - total)}</dd>` : '')
-    + `<dt>Envío</dt><dd>${gratis ? 'Gratis' : 'A coordinar'}</dd><dt class="big">Total</dt><dd class="big">${plata(total)}</dd>`;
-  const lineas = carrito.map(i => `• ${i.n} x ${buscar(i.id).nombre}, talle ${i.talle}`);
-  const msg = ['¡Hola Coaster! Quiero hacer este pedido:', ...lineas, '',
-    `Pago: ${transfer ? 'transferencia' : 'otro medio'}`,
+    + `<dt>Envío</dt><dd>${gratis ? 'Gratis' : 'A coordinar'}</dd><dt class="big">Total preventa</dt><dd class="big">${plata(total)}</dd>`;
+  const lineas = carrito.map(i => {
+    const p = buscar(i.id);
+    return `• ${i.n} x ${p.nombre} — Color: ${i.color} — Talle: ${i.talle}`;
+  });
+  const msg = [
+    '¡Hola Coaster! Quiero reservar en la PREVENTA del Drop 01 SHAPE:',
+    '',
+    ...lineas,
+    '',
+    `Pago: ${transfer ? 'transferencia (5% extra OFF)' : 'otro medio (a coordinar)'}`,
     `Envío: ${gratis ? 'gratis' : 'a coordinar'}`,
-    `Total${gratis ? '' : ' sin envío'}: ${plata(total)}`,
-    $('#name').value.trim() && `Nombre: ${$('#name').value.trim()}`,
-    $('#city').value.trim() && `Ciudad / CP: ${$('#city').value.trim()}`,
-  ].filter(l => l !== '' ? Boolean(l) : true).join('\n');
+    `Total preventa${gratis ? '' : ' sin envío'}: ${plata(total)}`,
+    $('#name').value.trim() ? `Nombre: ${$('#name').value.trim()}` : null,
+    $('#city').value.trim() ? `Ciudad / CP: ${$('#city').value.trim()}` : null,
+    '',
+    'Quedo atento/a para confirmar la fecha estimada de entrega y coordinar el pago. ¡Gracias!',
+  ].filter(l => l !== null).join('\n');
   $('#send').href = `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponent(msg)}`;
 }
 
@@ -186,7 +353,7 @@ ponerPortada();
 // Reseñas: pegá acá solo las que manden clientes reales, ej. { nombre: 'Nombre', estrellas: 5, texto: 'Lo que escribió' }
 const RESENAS = [];
 const caja = $('#listaResenas');
-if (!RESENAS.length) caja.textContent = 'Todavía no hay reseñas. Si ya tenés tu remera, la primera puede ser la tuya.';
+if (!RESENAS.length) caja.textContent = 'Estamos en preventa del primer drop y las primeras Coaster están por llegar. Cuando salgan, publicamos acá las opiniones reales de quienes la tengan puesta.';
 else RESENAS.forEach(r => {
   const q = document.createElement('blockquote');
   q.textContent = `${'★'.repeat(r.estrellas)}  ${r.texto} (${r.nombre})`;
@@ -210,22 +377,47 @@ const mirar = new IntersectionObserver(es => {
   document.body.classList.toggle('conbarra', !ocultar);
 }, { rootMargin: '-110px 0px 0px 0px' });
 document.querySelectorAll('.hero, #grid, .pack, #resenas, footer').forEach(el => mirar.observe(el));
-$('#avisame').href = `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponent('¡Hola Coaster! Avisame cuando salga el próximo drop.')}`;
+$('#avisame').href = `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponent('¡Hola Coaster! Quiero enterarme antes de la próxima preventa de Coaster.')}`;
 
-// Legales: los links abren su apartado.
-function abrirLegal() {
-  const d = /^#[a-z]+$/.test(location.hash) && document.querySelector('.legal ' + location.hash);
-  if (d) { d.open = true; d.scrollIntoView(); }
+// Recomendador orientativo de talle.
+function recomendarTalle() {
+  const out = $('#recResultado'), a = Number($('#recAltura').value), p = Number($('#recPeso').value);
+  if (!a || !p || a < 140 || a > 215 || p < 40 || p > 150) {
+    out.textContent = 'Completá altura y peso para ver una sugerencia (altura 140–215 cm, peso 40–150 kg).';
+    return;
+  }
+  let idx = p < 62 ? 0 : p < 76 ? 1 : p < 90 ? 2 : 3;
+  if (a >= 184) idx = Math.min(3, idx + 1);
+  if (a <= 165 && p < 68) idx = Math.max(0, idx - 1);
+  const anchos = [55, 57, 58, 60], largos = [73, 76, 77, 79];
+  out.innerHTML = `<strong>Talle sugerido: ${TALLES[idx]}</strong> (ancho ${anchos[idx]} cm · largo ${largos[idx]} cm).<br><small>Es orientativo: si estás entre dos talles o te gusta más suelta, elegí el más grande.</small>`;
 }
-addEventListener('hashchange', abrirLegal);
+$('#recAltura').addEventListener('input', recomendarTalle);
+$('#recPeso').addEventListener('input', recomendarTalle);
+
+// Legales y preguntas: los links abren su apartado (también volviendo desde un producto).
+function abrirDetallePorHash() {
+  if (!/^#[a-z-]+$/.test(location.hash)) return;
+  const d = document.querySelector(location.hash);
+  if (d && d.tagName === 'DETAILS') d.open = true;
+}
+addEventListener('hashchange', abrirDetallePorHash);
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[href="#privacidad"], a[href="#terminos"], a[href="#arrepentimiento"]');
+  const a = e.target.closest('a[href="#privacidad"], a[href="#terminos"], a[href="#arrepentimiento"], a[href="#guia-talles"], a[href="#devoluciones"]');
   if (!a) return;
   e.preventDefault();
   if ($('#cart').open) $('#cart').close();
-  const d = $(a.getAttribute('href')); d.open = true; d.scrollIntoView();
+  const sel = a.getAttribute('href'), d = $(sel);
+  if (d) d.open = true;
+  if (document.body.classList.contains('viendo')) {
+    if (location.hash === sel) { ruta(); d?.scrollIntoView(); }
+    else location.hash = sel;
+  } else {
+    history.replaceState(null, '', sel);
+    d?.scrollIntoView({ behavior: 'smooth' });
+  }
 });
-abrirLegal();
+abrirDetallePorHash();
 const pedido = 'Quiero arrepentirme de mi compra.\nNombre:\nFecha del pedido:';
 $('[data-arr=mail]').href = `mailto:coaster.surf@gmail.com?subject=${encodeURIComponent('Botón de arrepentimiento')}&body=${encodeURIComponent(pedido)}`;
 $('[data-arr=wa]').href = `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponent(pedido)}`;

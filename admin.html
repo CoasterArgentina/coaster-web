@@ -23,28 +23,60 @@
 
   <section id="lista" hidden>
     <div class="fila"><h2>Productos</h2><button class="btn solid" id="nuevo" type="button">Agregar producto</button><button class="btn" id="salir" type="button">Salir</button></div>
+    <p class="ayuda">Cada producto puede tener varios colores (por ejemplo Negra y Blanca) y sus propias fotos en cada uno. En cada color, la 1ª foto es el frente (principal) y la 2ª es la espalda.</p>
     <ul id="productos"></ul>
     <div class="paso">
-      <h3>Publicar los cambios</h3>
-      <p id="estado"></p>
-      <p>1. Tocá el botón y guardá el archivo.<br>2. Entrá a Netlify y arrastrá ese archivo a “Drop files to deploy”.</p>
+      <h3>Publicar cambios en la web (sin subir archivos)</h3>
+      <p id="estado" aria-live="polite"></p>
+      <p class="ayuda">Los cambios se publican directo desde acá en la tienda (<b>coaster.qd.je</b>), sin bajar ni subir ningún archivo. La primera vez te pide un código de GitHub (token) una única vez por dispositivo; después es solo tocar <b>Publicar cambios en la web</b>.</p>
+      <div id="ghTokenBox" class="ghbox" hidden>
+        <p class="ayuda"><b>Conectar GitHub (una sola vez en este dispositivo):</b><br>
+          1. Tocá <b>Conseguir token en GitHub</b> y entrá con la cuenta dueña del repositorio <b>CoasterArgentina/coaster-web</b>.<br>
+          2. En <b>Repository access</b> elegí <b>Only select repositories</b> → <b>CoasterArgentina/coaster-web</b>.<br>
+          3. En <b>Permissions → Repository permissions</b> buscá <b>Contents</b> y poné <b>Read and write</b>.<br>
+          4. Bajá, tocá <b>Generate token</b>, copiá el código generado y pegalo acá abajo.</p>
+        <label class="campo">Token de GitHub<input id="ghTokenInput" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+        <p class="error" id="ghMal" role="alert"></p>
+        <div class="fila">
+          <a class="btn" href="https://github.com/settings/personal-access-tokens/new?name=Coaster-Panel&amp;description=Publicar%20productos%20en%20coaster.qd.je" target="_blank" rel="noopener">Conseguir token en GitHub</a>
+          <button class="btn solid" id="ghGuardarToken" type="button">Conectar token</button>
+          <button class="btn" id="ghCancelarToken" type="button" hidden>Cancelar</button>
+        </div>
+      </div>
       <div class="fila">
-        <button class="btn solid" id="bajar" type="button">Descargar web actualizada</button>
-        <a class="btn" href="https://app.netlify.com/projects/coastersurf/overview" target="_blank" rel="noopener">Abrir Netlify</a>
+        <button class="btn solid" id="publicar" type="button">Publicar cambios en la web</button>
+        <a class="btn" href="https://coaster.qd.je" target="_blank" rel="noopener">Ver la tienda</a>
         <button class="btn" id="descartar" type="button">Descartar cambios</button>
       </div>
+      <div class="fila">
+        <button class="linkbtn" id="ghCambiarToken" type="button">Cambiar token de GitHub</button>
+      </div>
+      <p id="pubEstado" aria-live="polite" class="pubestado"></p>
     </div>
+    <details class="paso paso-alt">
+      <summary>Otras opciones: descargar <b>.zip</b> (para Netlify o subir a mano)</summary>
+      <p>1. Tocá <b>Descargar web actualizada (.zip)</b> para bajar <b>coaster-web-actualizada.zip</b>.<br>
+        2. Para Netlify: tocá <b>Abrir Netlify (Deploys)</b> y arrastrá el <b>.zip</b> sin descomprimir. Esperá a que figure <b>Published</b>.<br>
+        3. También podés subir los archivos del zip al repositorio en GitHub si preferís hacerlo a mano.</p>
+      <div class="fila">
+        <button class="btn" id="bajar" type="button">Descargar web actualizada (.zip)</button>
+        <a class="btn" href="https://app.netlify.com/projects/coastersurf/deploys" target="_blank" rel="noopener">Abrir Netlify (Deploys)</a>
+      </div>
+    </details>
   </section>
 
   <form id="editor" hidden>
     <h2 id="titulo"></h2>
     <label class="campo">Nombre<input id="eNombre" required maxlength="60"></label>
-    <label class="campo">Color<input id="eColor" maxlength="30"></label>
+    <div class="campo">
+      <span class="lbl">Colores y fotos por color</span>
+      <p class="ayuda">En cada color cargá primero la foto del frente y después la de la espalda (podés ordenarlas con ← y →). Para que un color se pueda elegir en la tienda tiene que tener al menos una foto.</p>
+      <div id="eColores"></div>
+      <div><button type="button" class="btn" id="agregarColor">+ Agregar otro color</button></div>
+    </div>
     <label class="campo">Precio de lista en pesos (la tienda le aplica los descuentos)<input id="ePrecio" type="number" min="1" step="1" required></label>
     <label class="campo">Descripción<textarea id="eDesc" rows="5" required></textarea></label>
-    <div class="fila" id="eTalles">Talles disponibles:</div>
-    <label class="campo">Agregar fotos (la primera es la principal)<input id="eFotos" type="file" accept="image/*" multiple></label>
-    <div class="fila fotos" id="vistaFotos"></div>
+    <div class="fila talles-ed" id="eTalles">Talles disponibles:</div>
     <p class="error" id="eMal" role="alert"></p>
     <div class="fila"><button class="btn solid">Guardar</button><button class="btn" type="button" id="cancelar">Cancelar</button></div>
   </form>
