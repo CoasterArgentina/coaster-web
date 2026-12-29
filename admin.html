@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Panel Coaster</title>
 <link rel="icon" href="img/ola.jpg">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="estilos.css?v=20261229">
 <link rel="stylesheet" href="panel.css">
 </head>
 <body>
@@ -77,11 +77,18 @@
     <label class="campo">Precio de lista en pesos (la tienda le aplica los descuentos)<input id="ePrecio" type="number" min="1" step="1" required></label>
     <label class="campo">Descripción<textarea id="eDesc" rows="5" required></textarea></label>
     <div class="fila talles-ed" id="eTalles">Talles disponibles:</div>
+    <label class="campo">Etiqueta en la tienda
+      <select id="eEtiqueta">
+        <option value="">Sin etiqueta (Preventa · 10% OFF)</option>
+        <option value="Más vendido">Más vendido</option>
+        <option value="Sold out">Sold out (agotada, no se puede comprar)</option>
+      </select>
+    </label>
     <p class="error" id="eMal" role="alert"></p>
     <div class="fila"><button class="btn solid">Guardar</button><button class="btn" type="button" id="cancelar">Cancelar</button></div>
   </form>
 </main>
 <script src="productos.js"></script>
-<script src="panel.js"></script>
+<script src="panel.js?v=20261229"></script>
 </body>
 </html>

@@ -35,6 +35,7 @@ const normalizarProd = p => {
     color: primero.nombre,
     fotos: [...primero.fotos],
     colores,
+    etiqueta: p.etiqueta || '',
     descripcion: p.descripcion || '',
   };
 };
@@ -102,7 +103,7 @@ async function entrar() {
 async function listar() {
   $('#editor').hidden = true; $('#lista').hidden = false;
   $('#productos').innerHTML = productos.map((p, i) => `<li><img src="${esc(srcVisible(fotoPrincipal(p)))}" alt="">
-    <div><b>${esc(p.nombre)}</b><small>$${Number(p.precio).toLocaleString('es-AR')} · ${esc(p.talles.join(' ') || 'sin stock')}</small>
+    <div><b>${esc(p.nombre)}</b><small>$${Number(p.precio).toLocaleString('es-AR')} · ${esc(p.etiqueta ? p.etiqueta + ' · ' : '')}${esc(p.talles.join(' ') || 'sin stock')}</small>
     <small>Colores: ${coloresDeProd(p).map(c => `${esc(c.nombre || '(sin nombre)')} (${c.fotos.length} foto${c.fotos.length === 1 ? '' : 's'})`).join(' · ')}</small></div>
     <div class="fila"><button type="button" class="btn" data-editar="${i}">Modificar</button><button type="button" class="btn" data-quitar="${i}">Quitar</button></div></li>`).join('');
   const hayCambios = JSON.stringify(normalizarLista(productos)) !== JSON.stringify(normalizarLista(PRODUCTOS));
@@ -125,6 +126,14 @@ $('#descartar').onclick = async () => {
 
 // --- Editor ---
 $('#eTalles').insertAdjacentHTML('beforeend', TALLES.map(t => `<label><input type="checkbox" value="${t}"> ${t}</label>`).join(''));
+$('#eEtiqueta').addEventListener('change', () => {
+  const vend = $('#eEtiqueta').value === 'Sold out';
+  document.querySelectorAll('#eTalles input').forEach(c => { c.checked = !vend; c.disabled = vend; });
+});
+$('#eTalles').addEventListener('change', () => {
+  if (!document.querySelector('#eTalles input:checked')) $('#eEtiqueta').value = 'Sold out';
+  else if ($('#eEtiqueta').value === 'Sold out') $('#eEtiqueta').value = '';
+});
 function abrir(indice) {
   editandoIndice = indice;
   const p = indice === null ? null : productos[indice];
@@ -135,6 +144,8 @@ function abrir(indice) {
   $('#ePrecio').value = p?.precio || 35000;
   $('#eDesc').value = p?.descripcion || '';
   document.querySelectorAll('#eTalles input').forEach(c => c.checked = p ? p.talles.includes(c.value) : true);
+  $('#eEtiqueta').value = p?.etiqueta === 'Más vendido' ? 'Más vendido' : (p?.etiqueta === 'Sold out' ? 'Sold out' : '');
+  document.querySelectorAll('#eTalles input').forEach(c => c.disabled = $('#eEtiqueta').value === 'Sold out');
   $('#eMal').textContent = '';
   dibujarColores();
   $('#lista').hidden = true; $('#editor').hidden = false; window.scrollTo(0, 0);
@@ -234,14 +245,18 @@ $('#editor').onsubmit = async e => {
 
   const nombre = $('#eNombre').value.trim();
   const slug = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const etiqueta = $('#eEtiqueta').value;
+  const tallesElegidos = [...document.querySelectorAll('#eTalles input:checked')].map(c => c.value);
+  if (etiqueta !== 'Sold out' && !tallesElegidos.length) return $('#eMal').textContent = 'Elegí al menos un talle disponible, o poné la etiqueta "Sold out" si está agotada.';
   const p = {
     id: editandoIndice !== null ? productos[editandoIndice].id : `${slug || 'producto'}-${Date.now().toString(36)}`,
     nombre,
     precio: Number($('#ePrecio').value),
-    talles: [...document.querySelectorAll('#eTalles input:checked')].map(c => c.value),
+    talles: etiqueta === 'Sold out' ? [] : tallesElegidos,
     color: grupos[0].nombre,
     fotos: [...grupos[0].fotos],
     colores: grupos.map(g => ({ nombre: g.nombre, fotos: g.fotos })),
+    etiqueta,
     descripcion: $('#eDesc').value.trim(),
   };
   if (editandoIndice !== null) productos[editandoIndice] = p; else productos.push(p);

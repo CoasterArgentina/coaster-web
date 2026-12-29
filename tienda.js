@@ -8,6 +8,8 @@ const conOff = n => n * (1 - OFF), conTransfer = n => conOff(n) * (1 - OFF_TRANS
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const buscar = id => PRODUCTOS.find(p => p.id === id);
 const suma = f => carrito.reduce((a, i) => a + f(i), 0);
+const sinStock = p => !p || p.etiqueta === 'Sold out' || p.agotado || !Array.isArray(p.talles) || p.talles.length === 0;
+const etiquetaDe = p => sinStock(p) ? 'Sold out' : (p.etiqueta || '');
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } };
 
@@ -95,12 +97,12 @@ function pintarCard(card) {
 }
 
 $('#grid').innerHTML = PRODUCTOS.map(p => {
-  const cs = coloresDe(p), c0 = cs[0].nombre, fotos = fotosDe(p, c0);
+  const cs = coloresDe(p), c0 = cs[0].nombre, fotos = fotosDe(p, c0), agot = sinStock(p), etq = etiquetaDe(p);
   return `
-  <article class="card" data-id="${esc(p.id)}" data-color-sel="${esc(c0)}">
+  <article class="card${agot ? ' agotada' : ''}" data-id="${esc(p.id)}" data-color-sel="${esc(c0)}">
     <div class="media">
-      <a class="photo" href="#producto/${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}"><div class="ctrack">${fotosHTML(p, c0, fotos)}</div></a>
-      <span class="off">Preventa · ${OFF * 100}% OFF</span>
+      <a class="photo" href="#producto/${esc(p.id)}" aria-label="Ver ${esc(p.nombre)}${agot ? ' (sold out)' : ''}"><div class="ctrack">${fotosHTML(p, c0, fotos)}</div></a>
+      ${etq ? `<span class="off${agot ? ' sold' : ''}">${esc(etq)}</span>` : `<span class="off">Preventa · ${OFF * 100}% OFF</span>`}
       <span class="zind cind" aria-hidden="true"${fotos.length < 2 ? ' hidden' : ''}>1/${fotos.length}</span>
     </div>
     <h3><a href="#producto/${esc(p.id)}">${esc(p.nombre)}</a></h3>
@@ -108,7 +110,7 @@ $('#grid').innerHTML = PRODUCTOS.map(p => {
     <p class="price">${precios(p)}</p>
     <p class="transfer">${plata(conTransfer(p.precio))} con transferencia</p>
     <div class="sizes" role="group" aria-label="Talle">${botonesTalle(p.talles)}</div>
-    <button type="button" class="btn add">Agregar al carrito</button>
+    <button type="button" class="btn add" ${agot ? 'disabled aria-disabled="true"' : ''}>${agot ? 'Sold out' : 'Agregar al carrito'}</button>
   </article>`;
 }).join('') || '<p>Pronto cargamos los modelos del Drop 01.</p>';
 
@@ -125,23 +127,47 @@ $('#grid').addEventListener('keydown', e => {
   moverCaja(card.querySelector('.ctrack'), e.key === 'ArrowRight' ? 1 : -1);
 });
 
-// El pack del drop completo solo se ofrece si hay algún talle común a todos.
-const tallesPack = TALLES.filter(t => PRODUCTOS.length > 0 && PRODUCTOS.every(p => p.talles.includes(t)));
-const lista = PRODUCTOS.reduce((a, p) => a + p.precio, 0);
-$('.pack').hidden = PRODUCTOS.length < 2 || !tallesPack.length;
+// El pack del drop completo solo se ofrece si hay algún talle común a todos los productos disponibles.
+const disponibles = PRODUCTOS.filter(p => !sinStock(p));
+const tallesPack = TALLES.filter(t => disponibles.length > 1 && disponibles.every(p => p.talles.includes(t)));
+const lista = disponibles.reduce((a, p) => a + p.precio, 0);
+$('.pack').hidden = disponibles.length < 2 || !tallesPack.length;
 $('#packSizes').innerHTML = botonesTalle(tallesPack);
-$('#packColores').innerHTML = PRODUCTOS.map(p => {
+$('#packColores').innerHTML = disponibles.map(p => {
   const cs = coloresDe(p);
   const corto = p.nombre.replace(/^Remera\s+/i, '');
   return `<label><span>${esc(corto)}</span><select data-packcolor="${esc(p.id)}" aria-label="Color para ${esc(p.nombre)}">${cs.map(c => `<option value="${esc(c.nombre)}">${esc(c.nombre)}</option>`).join('')}</select></label>`;
 }).join('');
-$('#packText').textContent = `Las ${PRODUCTOS.length} prendas${PRODUCTOS.length >= GRATIS_DESDE ? ' con envío gratis' : ''}. `;
+$('#packText').textContent = `Las ${disponibles.length} prendas disponibles${disponibles.length >= GRATIS_DESDE ? ' con envío gratis' : ''}. `;
 $('#packPrice').innerHTML = `<s>${plata(lista)}</s> <strong>${plata(conOff(lista))}</strong> o ${plata(conTransfer(lista))} por transferencia.`;
-$('#packAdd').textContent = `Agregar las ${PRODUCTOS.length}`;
+$('#packAdd').textContent = `Agregar las ${disponibles.length}`;
 
 const frases = ['PREVENTA DROP 01 SHAPE ABIERTA', `${OFF * 100}% OFF DE LANZAMIENTO`, `${OFF_TRANSFER * 100}% EXTRA CON TRANSFERENCIA`, `ENVÍO GRATIS DESDE ${GRATIS_DESDE} REMERAS`, 'NEGRA O BLANCA · TALLES S A XL'];
-const tira = frases.map(f => `<span>${f}</span><span>//</span>`).join('');
-$('#tick').innerHTML = tira.repeat(6);
+const tira = frases.map(f => `<span>${f}</span><span aria-hidden="true">//</span>`).join('');
+const tick = $('#tick');
+tick.innerHTML = `<div class="tick-track">${tira.repeat(3)}</div><div class="tick-track" aria-hidden="true">${tira.repeat(3)}</div>`;
+// Banda superior continua con requestAnimationFrame: no se congela con ahorro de batería ni al volver de otra app.
+(() => {
+  const tracks = [...tick.querySelectorAll('.tick-track')];
+  if (!tracks.length) return;
+  let pos = 0, prev = performance.now(), ancho = tracks[0].offsetWidth;
+  const refrescarAncho = () => { ancho = tracks[0].offsetWidth || ancho; };
+  addEventListener('resize', refrescarAncho, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(refrescarAncho).observe(tracks[0]);
+  const paso = ahora => {
+    const dt = Math.min(50, ahora - prev); prev = ahora;
+    if (ancho > 0 && !document.body.classList.contains('viendo')) {
+      pos -= ancho * (dt / 1000) / 24; // una vuelta completa de la tira cada ~24 segundos
+      if (pos <= -ancho) pos += ancho;
+      const t = `translate3d(${pos.toFixed(2)}px,0,0)`;
+      tracks[0].style.transform = t; tracks[1].style.transform = t;
+    } else {
+      pos = 0; tracks[0].style.transform = ''; tracks[1].style.transform = '';
+    }
+    requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+})();
 
 let aviso;
 function toast(texto) { $('#toast').textContent = texto; clearTimeout(aviso); aviso = setTimeout(() => $('#toast').textContent = '', 2400); }
@@ -167,13 +193,16 @@ $('#grid').addEventListener('click', e => {
   const cb = e.target.closest('button[data-color]');
   if (cb) { card.dataset.colorSel = cb.dataset.color; pintarCard(card); return; }
   if (e.target.closest('.add')) {
+    const p = buscar(card.dataset.id);
+    if (sinStock(p)) return toast('Esta remera está agotada por ahora');
     const t = elegido(card.querySelector('.sizes')); if (!t) return toast('Elegí tu talle primero');
     sumar(card.dataset.id, t, card.dataset.colorSel); $('#cart').showModal();
   }
 });
 $('#packAdd').onclick = () => {
   const t = elegido($('#packSizes')); if (!t) return toast('Elegí tu talle primero');
-  PRODUCTOS.forEach(p => {
+  if (!disponibles.length) return toast('No hay modelos disponibles para armar el pack');
+  disponibles.forEach(p => {
     const s = document.querySelector(`[data-packcolor="${CSS.escape(p.id)}"]`);
     sumar(p.id, t, s ? s.value : coloresDe(p)[0].nombre);
   });
@@ -277,9 +306,16 @@ function ruta() {
   $('#zTransfer').textContent = `${plata(conTransfer(p.precio))} con transferencia`;
   $('#zSave').textContent = `Ahorrás ${plata(p.precio - conTransfer(p.precio))} respecto del precio de lista`;
   $('#zDesc').textContent = p.descripcion;
-  $('#zSizes').innerHTML = botonesTalle(p.talles);
-  $('#zMsg').textContent = p.talles.length ? '' : 'Sin stock por ahora.';
-  $('#zAdd').disabled = $('#zBuy').disabled = !p.talles.length;
+  const agot = sinStock(p);
+  $('#zSizes').innerHTML = botonesTalle(p.talles || []);
+  $('#zMsg').textContent = agot ? 'Esta remera está agotada por ahora. Escribinos por WhatsApp si querés que te avisemos cuando vuelva.' : '';
+  $('#zAdd').disabled = agot;
+  $('#zBuy').disabled = false;
+  $('#zAdd').textContent = agot ? 'Sold out' : 'Agregar al carrito';
+  $('#zBuy').textContent = agot ? 'Consultar por WhatsApp' : 'Reservar ahora';
+  const off = $('#producto .off');
+  if (off) { off.textContent = etiquetaDe(p) || `Preventa · ${OFF * 100}% OFF`; off.classList.toggle('sold', agot); }
+  $('#producto .zinfo')?.classList.toggle('agotada', agot);
   $('#zGuiaBox').open = false;
   $('#zGuiaBtn').setAttribute('aria-expanded', 'false');
   pintarDetalleColor();
@@ -320,14 +356,22 @@ document.addEventListener('click', e => {
   history.pushState({ producto: id }, '', '#producto/' + encodeURIComponent(id));
   ruta();
 });
-function comprar() {
+function comprar(abrirCarrito) {
+  if (!enDetalle) return;
+  if (sinStock(enDetalle)) {
+    const texto = `¡Hola Coaster! Quería consultar por la ${enDetalle.nombre} (${colorDetalle}), que aparece en sold out. ¿La van a volver a hacer?`;
+    const a = Object.assign(document.createElement('a'), { href: `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponent(texto)}`, target: '_blank', rel: 'noopener' });
+    document.body.appendChild(a); a.click(); a.remove();
+    return;
+  }
   const t = elegido($('#zSizes'));
-  if (!t) return $('#zMsg').textContent = 'Elegí tu talle primero';
+  if (!t) { $('#zMsg').textContent = 'Elegí tu talle primero.'; return; }
   $('#zMsg').textContent = '';
-  sumar(enDetalle.id, t, colorDetalle); $('#cart').showModal();
+  sumar(enDetalle.id, t, colorDetalle);
+  if (abrirCarrito) $('#cart').showModal();
 }
-$('#zAdd').onclick = comprar;
-$('#zBuy').onclick = () => { comprar(); if ($('#cart').open) { $('#cart').scrollTop = 0; $('#name').focus({ preventScroll: true }); } };
+$('#zAdd').onclick = () => comprar(false);
+$('#zBuy').onclick = () => { comprar(true); if ($('#cart').open) { $('#cart').scrollTop = 0; $('#name').focus({ preventScroll: true }); } };
 addEventListener('hashchange', ruta);
 addEventListener('popstate', ruta);
 $('#open').onclick = () => $('#cart').showModal();
