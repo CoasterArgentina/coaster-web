@@ -127,12 +127,7 @@ $('#descartar').onclick = async () => {
 // --- Editor ---
 $('#eTalles').insertAdjacentHTML('beforeend', TALLES.map(t => `<label><input type="checkbox" value="${t}"> ${t}</label>`).join(''));
 $('#eEtiqueta').addEventListener('change', () => {
-  const vend = $('#eEtiqueta').value === 'Sold out';
-  document.querySelectorAll('#eTalles input').forEach(c => { c.checked = !vend; c.disabled = vend; });
-});
-$('#eTalles').addEventListener('change', () => {
-  if (!document.querySelector('#eTalles input:checked')) $('#eEtiqueta').value = 'Sold out';
-  else if ($('#eEtiqueta').value === 'Sold out') $('#eEtiqueta').value = '';
+  document.querySelectorAll('#eTalles input').forEach(c => { c.disabled = false; });
 });
 function abrir(indice) {
   editandoIndice = indice;

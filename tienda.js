@@ -8,8 +8,8 @@ const conOff = n => n * (1 - OFF), conTransfer = n => conOff(n) * (1 - OFF_TRANS
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const buscar = id => PRODUCTOS.find(p => p.id === id);
 const suma = f => carrito.reduce((a, i) => a + f(i), 0);
-const sinStock = p => !p || p.etiqueta === 'Sold out' || p.agotado || !Array.isArray(p.talles) || p.talles.length === 0;
-const etiquetaDe = p => sinStock(p) ? 'Sold out' : (p.etiqueta || '');
+const sinStock = p => !p || p.agotado === true || !Array.isArray(p.talles) || p.talles.length === 0;
+const etiquetaDe = p => (p && p.etiqueta && p.etiqueta !== 'Sold out' && p.etiqueta !== 'M?s vendido') ? p.etiqueta : '';
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } };
 
