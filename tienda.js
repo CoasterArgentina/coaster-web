@@ -14,6 +14,37 @@ const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } c
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } };
 
 // Colores y fotos: soporta productos con "colores" y también productos viejos con "color"/"fotos".
+// Apertura real de la preventa: hasta esta fecha no se pueden reservar productos por WhatsApp.
+const OBJETIVO_PREVENTA = new Date('2027-01-01T18:00:00-03:00').getTime();
+const preventaAbierta = () => Date.now() >= OBJETIVO_PREVENTA;
+const avisoPreventa = () => toast('La preventa abre el 1 de enero a las 18:00 hs. Todavía no se pueden reservar productos.');
+function sincronizarPreventa() {
+  const abierta = preventaAbierta();
+  document.body.classList.toggle('preventa-bloqueada', !abierta);
+  document.querySelectorAll('.card').forEach(card => {
+    const p = buscar(card.dataset.id);
+    if (!p || sinStock(p)) return;
+    const btn = card.querySelector('.add');
+    if (!btn) return;
+    btn.disabled = !abierta;
+    btn.textContent = abierta ? 'Agregar al carrito' : 'Disponible 1/1 18:00';
+    btn.setAttribute('aria-disabled', String(!abierta));
+  });
+  const packBtn = $('#packAdd');
+  if (packBtn && !packBtn.hidden) {
+    packBtn.disabled = !abierta || !disponibles.length;
+    packBtn.textContent = abierta ? `Agregar las ${disponibles.length}` : 'Disponible 1/1 18:00';
+  }
+  if (enDetalle && !sinStock(enDetalle)) {
+    $('#zAdd').disabled = !abierta;
+    $('#zBuy').disabled = !abierta;
+    $('#zAdd').textContent = abierta ? 'Agregar al carrito' : 'Disponible 1/1 18:00';
+    $('#zBuy').textContent = abierta ? 'Reservar ahora' : 'Disponible 1/1 18:00';
+    $('#zMsg').textContent = abierta ? '' : 'La preventa abre el 1 de enero a las 18:00 hs. Todavía no se pueden reservar productos.';
+  }
+  if (typeof armarMensaje === 'function') armarMensaje();
+}
+
 const coloresDe = p => (p && Array.isArray(p.colores) && p.colores.length
   ? p.colores.filter(c => c && c.nombre)
   : [{ nombre: p?.color || '', fotos: p?.fotos || [] }]).map(c => ({ nombre: String(c.nombre), fotos: Array.isArray(c.fotos) ? c.fotos.filter(Boolean) : [] }));
@@ -174,12 +205,14 @@ function toast(texto) { $('#toast').textContent = texto; clearTimeout(aviso); av
 
 function sumar(id, talle, color, n = 1) {
   const p = buscar(id); if (!p) return;
+  if (!preventaAbierta() && n > 0) { avisoPreventa(); return false; }
   const cs = coloresDe(p);
   color = cs.some(c => c.nombre === color) ? color : cs[0].nombre;
   const item = carrito.find(i => i.id === id && i.talle === talle && i.color === color);
   if (item) item.n += n; else carrito.push({ id, talle, color, n });
   carrito = carrito.filter(i => i.n > 0);
   dibujar();
+  return true;
 }
 
 document.addEventListener('click', e => {
@@ -196,17 +229,19 @@ $('#grid').addEventListener('click', e => {
     const p = buscar(card.dataset.id);
     if (sinStock(p)) return toast('Esta remera está agotada por ahora');
     const t = elegido(card.querySelector('.sizes')); if (!t) return toast('Elegí tu talle primero');
-    sumar(card.dataset.id, t, card.dataset.colorSel); $('#cart').showModal();
+    if (sumar(card.dataset.id, t, card.dataset.colorSel)) $('#cart').showModal();
   }
 });
 $('#packAdd').onclick = () => {
+  if (!preventaAbierta()) return avisoPreventa();
   const t = elegido($('#packSizes')); if (!t) return toast('Elegí tu talle primero');
   if (!disponibles.length) return toast('No hay modelos disponibles para armar el pack');
+  let ok = false;
   disponibles.forEach(p => {
     const s = document.querySelector(`[data-packcolor="${CSS.escape(p.id)}"]`);
-    sumar(p.id, t, s ? s.value : coloresDe(p)[0].nombre);
+    if (sumar(p.id, t, s ? s.value : coloresDe(p)[0].nombre) !== false) ok = true;
   });
-  $('#cart').showModal();
+  if (ok) $('#cart').showModal();
 };
 
 // Página de cada producto: index.html#producto/id
@@ -319,6 +354,7 @@ function ruta() {
   $('#zGuiaBox').open = false;
   $('#zGuiaBtn').setAttribute('aria-expanded', 'false');
   pintarDetalleColor();
+  sincronizarPreventa();
   if (typeof actualizarBarra === 'function') actualizarBarra();
   // Algunos navegadores hacen scroll al hash después del evento hashchange: aseguramos quedar arriba de la foto.
   scrollManual = false;
@@ -364,11 +400,11 @@ function comprar(abrirCarrito) {
     document.body.appendChild(a); a.click(); a.remove();
     return;
   }
+  if (!preventaAbierta()) { avisoPreventa(); return; }
   const t = elegido($('#zSizes'));
   if (!t) { $('#zMsg').textContent = 'Elegí tu talle primero.'; return; }
   $('#zMsg').textContent = '';
-  sumar(enDetalle.id, t, colorDetalle);
-  if (abrirCarrito) $('#cart').showModal();
+  if (sumar(enDetalle.id, t, colorDetalle) && abrirCarrito) $('#cart').showModal();
 }
 $('#zAdd').onclick = () => comprar(false);
 $('#zBuy').onclick = () => { comprar(true); if ($('#cart').open) { $('#cart').scrollTop = 0; $('#name').focus({ preventScroll: true }); } };
@@ -417,7 +453,9 @@ function dibujar() {
 
 function armarMensaje() {
   const n = suma(i => i.n);
-  if (!n) { $('#totals').innerHTML = ''; $('#send').href = '#'; return; }
+  const abierta = preventaAbierta();
+  const send = $('#send');
+  if (!n) { $('#totals').innerHTML = ''; send.href = '#'; send.classList.remove('bloqueado'); send.removeAttribute('aria-disabled'); return; }
   const transfer = $('[name=pay]:checked').value === 't';
   const lista = suma(i => buscar(i.id).precio * i.n), sub = conOff(lista), total = transfer ? conTransfer(lista) : sub;
   const gratis = n >= GRATIS_DESDE;
@@ -441,7 +479,17 @@ function armarMensaje() {
     '',
     'Quedo atento/a para confirmar la fecha estimada de entrega y coordinar el pago. ¡Gracias!',
   ].filter(l => l !== null).join('\n');
-  $('#send').href = `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponent(msg)}`;
+  if (!abierta) {
+    send.href = '#';
+    send.classList.add('bloqueado');
+    send.setAttribute('aria-disabled', 'true');
+    send.title = 'La preventa abre el 1 de enero a las 18:00 hs';
+  } else {
+    send.classList.remove('bloqueado');
+    send.removeAttribute('aria-disabled');
+    send.removeAttribute('title');
+    send.href = `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponent(msg)}`;
+  }
 }
 
 function enlacesGenerales() {
@@ -450,9 +498,12 @@ function enlacesGenerales() {
   document.querySelectorAll('[data-wa]').forEach(a => a.href = `https://wa.me/${TELEFONOS[a.dataset.wa]}?text=${hola}`);
 }
 // Después de enviar un pedido, el siguiente va al otro número.
-$('#send').addEventListener('click', () => setTimeout(() => {
-  turno = 1 - turno; guardar('coaster-turno', turno); armarMensaje(); enlacesGenerales();
-}, 300));
+$('#send').addEventListener('click', e => {
+  if (!preventaAbierta()) { e.preventDefault(); avisoPreventa(); return; }
+  setTimeout(() => {
+    turno = 1 - turno; guardar('coaster-turno', turno); armarMensaje(); enlacesGenerales();
+  }, 300);
+});
 
 enlacesGenerales();
 dibujar();
@@ -504,6 +555,32 @@ const mirar = new IntersectionObserver(es => {
 document.querySelectorAll('.hero, #preventa, #grid, .pack, #resenas, footer').forEach(el => mirar.observe(el));
 mqMobile.addEventListener('change', actualizarBarra);
 $('#avisame').href = `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponent('¡Hola Coaster! Quiero enterarme antes de la próxima preventa de Coaster.')}`;
+
+// Cuenta regresiva a la preventa del primer drop (1/1 18:00 hs, hora Argentina UTC-3).
+(() => {
+  const objetivo = new Date('2027-01-01T18:00:00-03:00').getTime();
+  const d = $('#cdD'), h = $('#cdH'), m = $('#cdM'), s = $('#cdS'), estado = $('#cdEstado');
+  if (!d) return;
+  const pad = n => String(Math.max(0, n)).padStart(2, '0');
+  const pintar = () => {
+    const falta = objetivo - Date.now();
+    if (falta <= 0) {
+      d.textContent = '00'; h.textContent = '00'; m.textContent = '00'; s.textContent = '00';
+      if (estado) estado.textContent = '¡La preventa ya empezó!';
+      return true;
+    }
+    const total = Math.floor(falta / 1000);
+    d.textContent = String(Math.floor(total / 86400)).padStart(2, '0');
+    h.textContent = pad(Math.floor((total % 86400) / 3600));
+    m.textContent = pad(Math.floor((total % 3600) / 60));
+    s.textContent = pad(total % 60);
+    return false;
+  };
+  sincronizarPreventa();
+  if (!pintar()) {
+    const t = setInterval(() => { if (pintar()) clearInterval(t); }, 1000);
+  }
+})();
 
 // Recomendador orientativo de talle.
 function recomendarTalle() {
