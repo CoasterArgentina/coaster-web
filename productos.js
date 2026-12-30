@@ -1,5 +1,5 @@
 // Catálogo de la tienda. Se genera desde el panel (admin.html).
-const CATALOGO_VERSION = 1798593403497;
+const CATALOGO_VERSION = 1798674126390;
 const PRODUCTOS = [
   {
     "id": "bob-marley",
@@ -32,7 +32,7 @@ const PRODUCTOS = [
         ]
       }
     ],
-    "etiqueta": "Más vendido",
+    "etiqueta": "",
     "descripcion": "Homenaje a Bob Marley: banda sonora de tardes eternas, sol y mar.\nDisponible en versión Negra o Blanca.\nTalles S a XL en preventa del Drop 01 SHAPE. Mirá la guía de talles antes de reservar."
   },
   {
@@ -100,14 +100,19 @@ const PRODUCTOS = [
         ]
       }
     ],
-    "etiqueta": "Más vendido",
+    "etiqueta": "",
     "descripcion": "Homenaje a Kelly Slater, leyenda del surf. Diseño exclusivo de Coaster.\nDisponible en versión Negra o Blanca.\nTalles S a XL en preventa del Drop 01 SHAPE. Mirá la guía de talles antes de reservar."
   },
   {
     "id": "tutto-passa",
     "nombre": "Remera Tutto Passa",
     "precio": 35000,
-    "talles": [],
+    "talles": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
     "color": "Negra",
     "fotos": [
       "img/tutto-passa-negra.jpg",
@@ -129,7 +134,7 @@ const PRODUCTOS = [
         ]
       }
     ],
-    "etiqueta": "Sold out",
+    "etiqueta": "",
     "descripcion": "Tutto Passa: “todo pasa”. Un recordatorio para tomarse la vida con calma. Diseño de Coaster.\nDisponible en versión Negra o Blanca.\nPreventa del Drop 01 SHAPE. Mirá la guía de talles."
   }
 ];
