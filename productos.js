@@ -1,10 +1,5 @@
-<<<<<<< HEAD
 // Cat?logo de la tienda. Se genera desde el panel (admin.html).
-const CATALOGO_VERSION = 1798674506484;
-=======
-// Catálogo de la tienda. Se genera desde el panel (admin.html).
-const CATALOGO_VERSION = 1798674126390;
->>>>>>> 2b2a48a2a380287eaa33faf7402d68786b8af60e
+const CATALOGO_VERSION = 1798675258125;
 const PRODUCTOS = [
   {
     "id": "bob-marley",
@@ -38,11 +33,7 @@ const PRODUCTOS = [
       }
     ],
     "etiqueta": "",
-<<<<<<< HEAD
     "descripcion": "Homenaje a Bob Marley: banda sonora de tardes eternas, sol y mar. Un dise?o con onda reggae y esp?ritu surf.\nDisponible en versi?n Negra o Blanca.\nTalles S a XL en preventa del Drop 01 SHAPE. Mir? la gu?a de talles antes de reservar."
-=======
-    "descripcion": "Homenaje a Bob Marley: banda sonora de tardes eternas, sol y mar.\nDisponible en versión Negra o Blanca.\nTalles S a XL en preventa del Drop 01 SHAPE. Mirá la guía de talles antes de reservar."
->>>>>>> 2b2a48a2a380287eaa33faf7402d68786b8af60e
   },
   {
     "id": "bradley-nowell",
@@ -110,11 +101,7 @@ const PRODUCTOS = [
       }
     ],
     "etiqueta": "",
-<<<<<<< HEAD
     "descripcion": "Homenaje a Kelly Slater, leyenda del surf y sin?nimo de buscar la mejor ola una vez m?s. Dise?o exclusivo de Coaster.\nDisponible en versi?n Negra o Blanca.\nTalles S a XL en preventa del Drop 01 SHAPE. Mir? la gu?a de talles antes de reservar."
-=======
-    "descripcion": "Homenaje a Kelly Slater, leyenda del surf. Diseño exclusivo de Coaster.\nDisponible en versión Negra o Blanca.\nTalles S a XL en preventa del Drop 01 SHAPE. Mirá la guía de talles antes de reservar."
->>>>>>> 2b2a48a2a380287eaa33faf7402d68786b8af60e
   },
   {
     "id": "tutto-passa",
@@ -148,10 +135,6 @@ const PRODUCTOS = [
       }
     ],
     "etiqueta": "",
-<<<<<<< HEAD
     "descripcion": "Tutto Passa: ?todo pasa?. Un recordatorio para tomarse la vida con la calma de una ola larga. Dise?o de Coaster.\nDisponible en versi?n Negra o Blanca.\nTalles S a XL en preventa del Drop 01 SHAPE. Mir? la gu?a de talles antes de reservar."
-=======
-    "descripcion": "Tutto Passa: “todo pasa”. Un recordatorio para tomarse la vida con calma. Diseño de Coaster.\nDisponible en versión Negra o Blanca.\nPreventa del Drop 01 SHAPE. Mirá la guía de talles."
->>>>>>> 2b2a48a2a380287eaa33faf7402d68786b8af60e
   }
 ];
