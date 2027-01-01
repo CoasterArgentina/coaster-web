@@ -1,6 +1,7 @@
 // Los productos se cargan desde el panel (admin.html) y viven en productos.js.
 const OFF = 0.10, OFF_TRANSFER = 0.05, GRATIS_DESDE = 3;
-const TELEFONOS = ['5493517714497', '5493512582571'];
+// Todos los mensajes de WhatsApp van dirigidos a este único número (351 258-2571).
+const WHATSAPP = '5493512582571';
 const TALLES = ['S', 'M', 'L', 'XL'];
 const $ = s => document.querySelector(s);
 const plata = n => '$' + Math.round(n).toLocaleString('es-AR');
@@ -8,39 +9,82 @@ const conOff = n => n * (1 - OFF), conTransfer = n => conOff(n) * (1 - OFF_TRANS
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const buscar = id => PRODUCTOS.find(p => p.id === id);
 const suma = f => carrito.reduce((a, i) => a + f(i), 0);
-const sinStock = p => !p || p.agotado === true || !Array.isArray(p.talles) || p.talles.length === 0;
-const etiquetaDe = p => (p && p.etiqueta && p.etiqueta !== 'Sold out' && p.etiqueta !== 'M?s vendido') ? p.etiqueta : '';
+const esKellySlater = p => !!p && (p.id === 'kelly-slater' || /kelly\s*slater/i.test(p.nombre || ''));
+const sinStock = p => !p || p.agotado === true || !Array.isArray(p.talles) || p.talles.length === 0 || (preventaAbierta() && esKellySlater(p));
+const tallesDe = p => (sinStock(p) ? [] : (Array.isArray(p?.talles) ? p.talles : []));
+const etiquetaDe = p => sinStock(p) ? 'Sold out' : '';
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } };
 
 // Colores y fotos: soporta productos con "colores" y también productos viejos con "color"/"fotos".
 // Apertura real de la preventa: hasta esta fecha no se pueden reservar productos por WhatsApp.
 const OBJETIVO_PREVENTA = new Date('2027-01-01T18:00:00-03:00').getTime();
-const preventaAbierta = () => Date.now() >= OBJETIVO_PREVENTA;
+function preventaAbierta() { return Date.now() >= OBJETIVO_PREVENTA; }
 const avisoPreventa = () => toast('La preventa abre el 1 de enero a las 18:00 hs. Todavía no se pueden reservar productos.');
+let ultimoEstadoPreventa = null;
 function sincronizarPreventa() {
   const abierta = preventaAbierta();
+  const clave = abierta ? 'abierta' : 'cerrada';
+  const cambioEstado = ultimoEstadoPreventa !== clave;
+  ultimoEstadoPreventa = clave;
   document.body.classList.toggle('preventa-bloqueada', !abierta);
+
   document.querySelectorAll('.card').forEach(card => {
-    const p = buscar(card.dataset.id);
-    if (!p || sinStock(p)) return;
+    const p = buscar(card.dataset.id); if (!p) return;
+    const agot = sinStock(p);
+    card.classList.toggle('agotada', agot);
+    const off = card.querySelector('.off');
+    if (off) { off.textContent = etiquetaDe(p) || `Preventa · ${OFF * 100}% OFF`; off.classList.toggle('sold', agot); }
+    if (cambioEstado) {
+      const sizes = card.querySelector('.sizes');
+      if (sizes) sizes.innerHTML = botonesTalle(tallesDe(p));
+    }
     const btn = card.querySelector('.add');
     if (!btn) return;
-    btn.disabled = !abierta;
-    btn.textContent = abierta ? 'Agregar al carrito' : 'Disponible 1/1 18:00';
-    btn.setAttribute('aria-disabled', String(!abierta));
+    if (agot) {
+      btn.disabled = true;
+      btn.setAttribute('aria-disabled', 'true');
+      btn.textContent = 'Sold out';
+    } else {
+      btn.disabled = !abierta;
+      btn.setAttribute('aria-disabled', String(!abierta));
+      btn.textContent = abierta ? 'Agregar al carrito' : 'Disponible 1/1 18:00';
+    }
   });
-  const packBtn = $('#packAdd');
-  if (packBtn && !packBtn.hidden) {
-    packBtn.disabled = !abierta || !disponibles.length;
-    packBtn.textContent = abierta ? `Agregar las ${disponibles.length}` : 'Disponible 1/1 18:00';
+
+  if (typeof pintarPack === 'function') pintarPack();
+
+  if (enDetalle) {
+    const agot = sinStock(enDetalle);
+    $('#producto .zinfo')?.classList.toggle('agotada', agot);
+    const off = $('#producto .off');
+    if (off) { off.textContent = etiquetaDe(enDetalle) || `Preventa · ${OFF * 100}% OFF`; off.classList.toggle('sold', agot); }
+    if (cambioEstado || agot) $('#zSizes').innerHTML = botonesTalle(tallesDe(enDetalle));
+    if (agot) {
+      $('#zMsg').textContent = 'Esta remera está agotada por ahora (Sold out). Escribinos por WhatsApp si querés consultar por ella.';
+      $('#zAdd').disabled = true;
+      $('#zAdd').textContent = 'Sold out';
+      $('#zBuy').disabled = false;
+      $('#zBuy').textContent = 'Consultar por WhatsApp';
+    } else if (!abierta) {
+      $('#zAdd').disabled = true;
+      $('#zBuy').disabled = true;
+      $('#zAdd').textContent = 'Disponible 1/1 18:00';
+      $('#zBuy').textContent = 'Disponible 1/1 18:00';
+      $('#zMsg').textContent = 'La preventa abre el 1 de enero a las 18:00 hs. Todavía no se pueden reservar productos.';
+    } else {
+      $('#zAdd').disabled = false;
+      $('#zBuy').disabled = false;
+      $('#zAdd').textContent = 'Agregar al carrito';
+      $('#zBuy').textContent = 'Reservar ahora';
+      if ($('#zMsg').textContent.includes('La preventa abre')) $('#zMsg').textContent = '';
+    }
   }
-  if (enDetalle && !sinStock(enDetalle)) {
-    $('#zAdd').disabled = !abierta;
-    $('#zBuy').disabled = !abierta;
-    $('#zAdd').textContent = abierta ? 'Agregar al carrito' : 'Disponible 1/1 18:00';
-    $('#zBuy').textContent = abierta ? 'Reservar ahora' : 'Disponible 1/1 18:00';
-    $('#zMsg').textContent = abierta ? '' : 'La preventa abre el 1 de enero a las 18:00 hs. Todavía no se pueden reservar productos.';
+
+  // Si algo del carrito quedó sin stock (p. ej. Kelly Slater al pasar a sold out), se quita solo.
+  if (carrito.some(i => !buscar(i.id) || sinStock(buscar(i.id)))) {
+    carrito = carrito.filter(i => buscar(i.id) && !sinStock(buscar(i.id)));
+    dibujar();
   }
   if (typeof armarMensaje === 'function') armarMensaje();
 }
@@ -57,14 +101,11 @@ const fotosDe = (p, colorNombre) => {
 const swatch = nombre => /blanc|white/i.test(nombre) ? '#f5f5f5' : /negr|black/i.test(nombre) ? '#161616' : '#8fa3bf';
 
 let carrito = (Array.isArray(leer('coaster-carrito', [])) ? leer('coaster-carrito', []) : [])
-  .filter(i => i && buscar(i.id)?.talles.includes(i.talle) && Number(i.n) > 0)
+  .filter(i => i && !sinStock(buscar(i.id)) && buscar(i.id).talles.includes(i.talle) && Number(i.n) > 0)
   .map(i => {
     const cs = coloresDe(buscar(i.id));
     return { id: i.id, talle: i.talle, color: cs.some(c => c.nombre === i.color) ? i.color : cs[0].nombre, n: Number(i.n) };
   });
-// Reparto de pedidos: cada visitante arranca en un número al azar y después va uno y uno.
-let turno = leer('coaster-turno', Math.random() < 0.5 ? 0 : 1) === 1 ? 1 : 0;
-guardar('coaster-turno', turno);
 
 const botonesTalle = talles => TALLES.map(t => `<button type="button" data-talle="${t}" aria-pressed="false"${talles.includes(t) ? '' : ' disabled title="Sin stock"'}>${t}</button>`).join('');
 const precios = p => `<s>${plata(p.precio)}</s><strong>${plata(conOff(p.precio))}</strong>`;
@@ -140,7 +181,7 @@ $('#grid').innerHTML = PRODUCTOS.map(p => {
     <div class="colores" role="group" aria-label="Color de ${esc(p.nombre)}">${botonesColorHTML(p, c0)}</div>
     <p class="price">${precios(p)}</p>
     <p class="transfer">${plata(conTransfer(p.precio))} con transferencia</p>
-    <div class="sizes" role="group" aria-label="Talle">${botonesTalle(p.talles)}</div>
+    <div class="sizes" role="group" aria-label="Talle">${botonesTalle(tallesDe(p))}</div>
     <button type="button" class="btn add" ${agot ? 'disabled aria-disabled="true"' : ''}>${agot ? 'Sold out' : 'Agregar al carrito'}</button>
   </article>`;
 }).join('') || '<p>Pronto cargamos los modelos del Drop 01.</p>';
@@ -158,20 +199,28 @@ $('#grid').addEventListener('keydown', e => {
   moverCaja(card.querySelector('.ctrack'), e.key === 'ArrowRight' ? 1 : -1);
 });
 
-// El pack del drop completo solo se ofrece si hay algún talle común a todos los productos disponibles.
-const disponibles = PRODUCTOS.filter(p => !sinStock(p));
-const tallesPack = TALLES.filter(t => disponibles.length > 1 && disponibles.every(p => p.talles.includes(t)));
-const lista = disponibles.reduce((a, p) => a + p.precio, 0);
-$('.pack').hidden = disponibles.length < 2 || !tallesPack.length;
-$('#packSizes').innerHTML = botonesTalle(tallesPack);
-$('#packColores').innerHTML = disponibles.map(p => {
-  const cs = coloresDe(p);
-  const corto = p.nombre.replace(/^Remera\s+/i, '');
-  return `<label><span>${esc(corto)}</span><select data-packcolor="${esc(p.id)}" aria-label="Color para ${esc(p.nombre)}">${cs.map(c => `<option value="${esc(c.nombre)}">${esc(c.nombre)}</option>`).join('')}</select></label>`;
-}).join('');
-$('#packText').textContent = `Las ${disponibles.length} prendas disponibles${disponibles.length >= GRATIS_DESDE ? ' con envío gratis' : ''}. `;
-$('#packPrice').innerHTML = `<s>${plata(lista)}</s> <strong>${plata(conOff(lista))}</strong> o ${plata(conTransfer(lista))} por transferencia.`;
-$('#packAdd').textContent = `Agregar las ${disponibles.length}`;
+let disponibles = [];
+function pintarPack() {
+  // El pack del drop completo solo se ofrece si hay algún talle común a todos los productos disponibles.
+  disponibles = PRODUCTOS.filter(p => !sinStock(p));
+  const tallesPack = TALLES.filter(t => disponibles.length > 1 && disponibles.every(p => p.talles.includes(t)));
+  const lista = disponibles.reduce((a, p) => a + p.precio, 0);
+  $('.pack').hidden = disponibles.length < 2 || !tallesPack.length;
+  $('#packSizes').innerHTML = botonesTalle(tallesPack);
+  $('#packColores').innerHTML = disponibles.map(p => {
+    const cs = coloresDe(p);
+    const corto = p.nombre.replace(/^Remera\s+/i, '');
+    return `<label><span>${esc(corto)}</span><select data-packcolor="${esc(p.id)}" aria-label="Color para ${esc(p.nombre)}">${cs.map(c => `<option value="${esc(c.nombre)}">${esc(c.nombre)}</option>`).join('')}</select></label>`;
+  }).join('');
+  $('#packText').textContent = `Las ${disponibles.length} prendas disponibles${disponibles.length >= GRATIS_DESDE ? ' con envío gratis' : ''}. `;
+  $('#packPrice').innerHTML = `<s>${plata(lista)}</s> <strong>${plata(conOff(lista))}</strong> o ${plata(conTransfer(lista))} por transferencia.`;
+  $('#packAdd').textContent = `Agregar las ${disponibles.length}`;
+  const packBtn = $('#packAdd');
+  if (packBtn) {
+    packBtn.disabled = !preventaAbierta() || !disponibles.length;
+    if (!preventaAbierta()) packBtn.textContent = 'Disponible 1/1 18:00';
+  }
+}
 
 const frases = ['PREVENTA DROP 01 SHAPE ABIERTA', `${OFF * 100}% OFF DE LANZAMIENTO`, `${OFF_TRANSFER * 100}% EXTRA CON TRANSFERENCIA`, `ENVÍO GRATIS DESDE ${GRATIS_DESDE} REMERAS`, 'NEGRA O BLANCA · TALLES S A XL'];
 const tira = frases.map(f => `<span>${f}</span><span aria-hidden="true">//</span>`).join('');
@@ -205,6 +254,7 @@ function toast(texto) { $('#toast').textContent = texto; clearTimeout(aviso); av
 
 function sumar(id, talle, color, n = 1) {
   const p = buscar(id); if (!p) return;
+  if (n > 0 && sinStock(p)) { toast('Esta remera está agotada (Sold out).'); return false; }
   if (!preventaAbierta() && n > 0) { avisoPreventa(); return false; }
   const cs = coloresDe(p);
   color = cs.some(c => c.nombre === color) ? color : cs[0].nombre;
@@ -342,7 +392,7 @@ function ruta() {
   $('#zSave').textContent = `Ahorrás ${plata(p.precio - conTransfer(p.precio))} respecto del precio de lista`;
   $('#zDesc').textContent = p.descripcion;
   const agot = sinStock(p);
-  $('#zSizes').innerHTML = botonesTalle(p.talles || []);
+  $('#zSizes').innerHTML = botonesTalle(tallesDe(p));
   $('#zMsg').textContent = agot ? 'Esta remera está agotada por ahora. Escribinos por WhatsApp si querés que te avisemos cuando vuelva.' : '';
   $('#zAdd').disabled = agot;
   $('#zBuy').disabled = false;
@@ -396,7 +446,7 @@ function comprar(abrirCarrito) {
   if (!enDetalle) return;
   if (sinStock(enDetalle)) {
     const texto = `¡Hola Coaster! Quería consultar por la ${enDetalle.nombre} (${colorDetalle}), que aparece en sold out. ¿La van a volver a hacer?`;
-    const a = Object.assign(document.createElement('a'), { href: `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponent(texto)}`, target: '_blank', rel: 'noopener' });
+    const a = Object.assign(document.createElement('a'), { href: `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`, target: '_blank', rel: 'noopener' });
     document.body.appendChild(a); a.click(); a.remove();
     return;
   }
@@ -488,21 +538,18 @@ function armarMensaje() {
     send.classList.remove('bloqueado');
     send.removeAttribute('aria-disabled');
     send.removeAttribute('title');
-    send.href = `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponent(msg)}`;
+    send.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
   }
 }
 
 function enlacesGenerales() {
   const hola = encodeURIComponent('¡Hola Coaster! Tengo una consulta.');
-  $('#float').href = `https://wa.me/${TELEFONOS[turno]}?text=${hola}`;
-  document.querySelectorAll('[data-wa]').forEach(a => a.href = `https://wa.me/${TELEFONOS[a.dataset.wa]}?text=${hola}`);
+  $('#float').href = `https://wa.me/${WHATSAPP}?text=${hola}`;
+  document.querySelectorAll('[data-wa]').forEach(a => a.href = `https://wa.me/${WHATSAPP}?text=${hola}`);
 }
-// Después de enviar un pedido, el siguiente va al otro número.
+// Reserva por WhatsApp: solo se habilita cuando termina la cuenta regresiva (1/1 18:00 hs).
 $('#send').addEventListener('click', e => {
   if (!preventaAbierta()) { e.preventDefault(); avisoPreventa(); return; }
-  setTimeout(() => {
-    turno = 1 - turno; guardar('coaster-turno', turno); armarMensaje(); enlacesGenerales();
-  }, 300);
 });
 
 enlacesGenerales();
@@ -534,7 +581,7 @@ $('.stars').insertAdjacentHTML('beforeend', [5, 4, 3, 2, 1].map(n => `<label><in
 $('#formResena').addEventListener('submit', e => {
   e.preventDefault();
   const msg = `Reseña para Coaster\nPuntaje: ${$('[name=stars]:checked').value}/5\nNombre: ${$('#rName').value.trim()}\n${$('#rText').value.trim()}`;
-  const a = Object.assign(document.createElement('a'), { href: `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponent(msg)}`, target: '_blank', rel: 'noopener' });
+  const a = Object.assign(document.createElement('a'), { href: `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, target: '_blank', rel: 'noopener' });
   document.body.append(a); a.click(); a.remove();
 });
 
@@ -554,7 +601,7 @@ const mirar = new IntersectionObserver(es => {
 }, { rootMargin: '-80px 0px 0px 0px' });
 document.querySelectorAll('.hero, #preventa, #grid, .pack, #resenas, footer').forEach(el => mirar.observe(el));
 mqMobile.addEventListener('change', actualizarBarra);
-$('#avisame').href = `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponent('¡Hola Coaster! Quiero enterarme antes de la próxima preventa de Coaster.')}`;
+$('#avisame').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('¡Hola Coaster! Quiero enterarme antes de la próxima preventa de Coaster.')}`;
 
 // Cuenta regresiva a la preventa del primer drop (1/1 18:00 hs, hora Argentina UTC-3).
 (() => {
@@ -567,6 +614,7 @@ $('#avisame').href = `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponen
     if (falta <= 0) {
       d.textContent = '00'; h.textContent = '00'; m.textContent = '00'; s.textContent = '00';
       if (estado) estado.textContent = '¡La preventa ya empezó!';
+      sincronizarPreventa();
       return true;
     }
     const total = Math.floor(falta / 1000);
@@ -623,7 +671,7 @@ document.addEventListener('click', e => {
 abrirDetallePorHash();
 const pedido = 'Quiero arrepentirme de mi compra.\nNombre:\nFecha del pedido:';
 $('[data-arr=mail]').href = `mailto:coaster.surf@gmail.com?subject=${encodeURIComponent('Botón de arrepentimiento')}&body=${encodeURIComponent(pedido)}`;
-$('[data-arr=wa]').href = `https://wa.me/${TELEFONOS[turno]}?text=${encodeURIComponent(pedido)}`;
+$('[data-arr=wa]').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(pedido)}`;
 
 // En celular, el botón de WhatsApp no tapa el texto de la portada.
 new IntersectionObserver(([e]) => $('.float').classList.toggle('oculto', e.intersectionRatio > .5), { threshold: [0, .5, 1] }).observe($('.hero'));
