@@ -40,6 +40,7 @@ const normalizarProd = p => {
   };
 };
 const normalizarLista = lista => lista.map(normalizarProd);
+const serializarCatalogo = lista => JSON.stringify(lista, null, 2).replace(/[\u0080-\uFFFF]/g, ch => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0'));
 let productos = [], editandoIndice = null, coloresEdicion = [], versionBase = CATALOGO_VERSION;
 
 // --- Borrador (IndexedDB, porque las fotos no entran en localStorage) ---
@@ -412,7 +413,7 @@ $('#publicar').onclick = async () => {
 
     // 3. Subir productos.js actualizado.
     const nuevaVersion = Date.now();
-    const textoCatalogo = `// Catálogo de la tienda. Se genera desde el panel (admin.html).\nconst CATALOGO_VERSION = ${nuevaVersion};\nconst PRODUCTOS = ${JSON.stringify(lista, null, 2)};\n`;
+    const textoCatalogo = `// Catálogo de la tienda. Se genera desde el panel (admin.html).\nconst CATALOGO_VERSION = ${nuevaVersion};\nconst PRODUCTOS = ${serializarCatalogo(lista)};\n`;
     pintarPub('Publicando catálogo en la web…');
     const blobCat = debeFallar(await ghFetch(`/repos/${GH_REPO}/git/blobs`, {
       method: 'POST', token, body: { content: textoCatalogo, encoding: 'utf-8' },
@@ -506,7 +507,7 @@ $('#bajar').onclick = async () => {
     }
 
     const nuevaVersion = Date.now();
-    const catalogo = `// Catálogo de la tienda. Se genera desde el panel (admin.html).\nconst CATALOGO_VERSION = ${nuevaVersion};\nconst PRODUCTOS = ${JSON.stringify(lista, null, 2)};\n`;
+    const catalogo = `// Catálogo de la tienda. Se genera desde el panel (admin.html).\nconst CATALOGO_VERSION = ${nuevaVersion};\nconst PRODUCTOS = ${serializarCatalogo(lista)};\n`;
     archivos.push(['productos.js', new TextEncoder().encode(catalogo)]);
     const blob = zip(archivos);
     const url = URL.createObjectURL(blob);
